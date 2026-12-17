@@ -160,7 +160,8 @@ dialog h2{font-size:1.2rem;font-weight:800;margin-bottom:4px}
 <div id="pi">
  <div class="ptitle"><h2>الأصناف</h2><div style="display:flex;gap:8px"><button class="btn soft" id="newc">+ تصنيف</button><button class="btn main" id="new">+ صنف</button></div></div>
  <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="in" id="q" type="search" placeholder="دوّر على صنف…" aria-label="بحث"></div>
- <div id="chips"></div><div id="ilist"></div>
+ <div class="search" style="margin-top:8px"><select id="sort" class="in" aria-label="ترتيب" style="width:100%;border:0;background:transparent;font:inherit;color:inherit;outline:none"><option value="n">ترتيب: الاسم (أ - ي)</option><option value="0">ترتيب: السعرات (الأعلى)</option><option value="1">ترتيب: البروتين (الأعلى)</option><option value="2">ترتيب: الكارب (الأعلى)</option><option value="3">ترتيب: الدهون (الأعلى)</option></select></div>
+<div id="chips"></div><div id="ilist"></div>
 </div>
 
 <!-- ================= DIET ================= -->
@@ -402,8 +403,8 @@ document.addEventListener('change',e=>{const d=e.target.dataset;
  if(d.pick){const m=S.meals[d.m];e.target.checked?m[d.pick]=100:delete m[d.pick];store();draw()}});
 $('addm').onclick=()=>$('mdlg').showModal();
 $('mx').onclick=()=>$('mdlg').close();
-function sharedMealsHTML(){if(!SH.meals.length)return '';
- return `<div class="gh">وجبات عامة من الأدمن</div>`+SH.meals.map(sm=>{const a=sum(sm.m);
+function sharedMealsHTML(){const mineM=isAdmin()?new Set(S.meals.map(m=>m.pub).filter(Boolean)):new Set();const shM=SH.meals.filter(sm=>!mineM.has(sm.id));if(!shM.length)return '';
+ return `<div class="gh">وجبات عامة من الأدمن</div>`+shM.map(sm=>{const a=sum(sm.m);
   const rows=Object.keys(sm.m).map(k=>{const it=IT().find(x=>String(x.id)===k);return it?`<div class="ing"><span>${esc(it.n)}</span><b>${sm.m[k]} جم</b></div>`:''}).join('');
   return `<div class="card meal" data-shm="${sm.id}"><div class="mrow" style="cursor:default"><span class="ic" style="background:${MBG[sm.type]}">${MICON[sm.type]}</span><span class="mt"><b>${MEALS[sm.type]}</b>${sm.label?`<span class="tag">${esc(sm.label)}</span>`:''}<small>${esc(sm.desc||'')||'&nbsp;'}</small></span><span class="kc">${Math.round(a[0])} <small>سعر</small></span></div><div class="body"><small>${line(a)}</small>${rows}<div class="acts"><button class="btn main" data-cpm="${sm.id}">+ ضيفها لوجباتي</button>${isAdmin()?`<button class="btn danger" data-unm="${sm.id}">${armSh===sm.id?'متأكد؟':'إزالة من العام'}</button>`:''}</div></div></div>`}).join('')
  +`<div class="gh">وجباتي</div>`}
@@ -434,10 +435,12 @@ function draw(){
  list();renderDiet();totals()}
 
 /* ---------- items page ---------- */
+function sortCmp(a,b){const k=$('sort').value;if(k==='n')return a.n.localeCompare(b.n,'ar');return (b.v[+k]||0)-(a.v[+k]||0)||a.n.localeCompare(b.n,'ar')}
+$('sort').onchange=()=>list();
 function list(){
  const q=$('q').value.trim();
  $('chips').innerHTML=['',...S.cats,...(IT().some(it=>cat(it)==='أخرى')?['أخرى']:[])].map(c=>`<button data-chip="${esc(c)}" class="${filt===c?'on':''}">${esc(c||'الكل')}</button>`).join('');
- const shown=IT().filter(it=>(!filt||cat(it)===filt)&&it.n.includes(q)).sort((a,b)=>a.n.localeCompare(b.n,'ar'));
+ const shown=IT().filter(it=>(!filt||cat(it)===filt)&&it.n.includes(q)).sort(sortCmp);
  $('ilist').innerHTML=group(shown,it=>`<div class="card item" data-card="${it.id}"><div class="nm"><b>${esc(it.n)}</b>${it.sh?'<span class="tag">عام</span>':''}<small>لكل 100 جم${it.t?' · '+esc(it.t):''}</small></div><div class="vals">${NM.map((l,i)=>`<div><b>${it.v[i]}</b><small><span class="dot" style="background:${MCOL[i]}"></span>${l}</small></div>`).join('')}</div></div>`)||`<div class="card empty"><div>🥕</div>مفيش أصناف هنا. دوس "+ صنف".</div>`}
 $('q').oninput=list;
 function reset(){edit=0;['n','c','p','k','f','t'].forEach(k=>$(k).value='');$('save').textContent='إضافة الصنف';$('sh').checked=false}
@@ -467,9 +470,10 @@ function renderDiet(){const box=$('dtbox'),p=dietPos();
  const d=findDiet(dOpen);
  $('newd').hidden=!!d;
  if(!d){dOpen=null;
-  const card=(x,sh)=>`<div class="card dcard" data-od="${x.id}"><div class="row"><b>${esc(x.name)}</b><span class="tag">${x.weeks.length} أسبوع${sh?' · عام':''}</span></div>${x.desc?`<small>${esc(x.desc)}</small>`:''}${p&&String(p.d.id)===String(x.id)?`<small class="link" style="margin-top:6px">● شغال دلوقتي · ${p.ended?'خلص':'الأسبوع '+(p.w+1)+' · اليوم '+(p.dw+1)}</small>`:''}</div>`;
+  const card=(x,sh)=>`<div class="card dcard" data-od="${x.id}"><div class="row"><b>${esc(x.name)}</b><span class="tag">${x.weeks.length} أسبوع${sh||x.pub?' · عام':''}</span></div>${x.desc?`<small>${esc(x.desc)}</small>`:''}${p&&String(p.d.id)===String(x.id)?`<small class="link" style="margin-top:6px">● شغال دلوقتي · ${p.ended?'خلص':'الأسبوع '+(p.w+1)+' · اليوم '+(p.dw+1)}</small>`:''}</div>`;
   let h='';
-  if(SH.diets.length)h+=`<div class="gh">دايتات عامة من الأدمن</div>`+SH.diets.map(x=>card(x,true)).join('');
+  const mineD=new Set(S.diets.map(x=>x.pub).filter(Boolean));const shD=SH.diets.filter(x=>!mineD.has(x.id));
+  if(shD.length)h+=`<div class="gh">دايتات عامة من الأدمن</div>`+shD.map(x=>card(x,true)).join('');
   h+=(SH.diets.length?`<div class="gh">دايتاتي</div>`:'')+(S.diets.length?S.diets.map(x=>card(x,false)).join(''):`<div class="card empty"><div>📅</div>لسه مفيش دايتات خاصة بيك.<br>دوس "+ دايت جديد" أو انسخ دايت عام.</div>`);
   box.innerHTML=h;return}
  const sh=isShDiet(d),cw=p&&String(p.d.id)===String(d.id)&&!p.ended?p.w:-1;

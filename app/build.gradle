@@ -12,8 +12,8 @@ android {
         minSdk 26
         targetSdk 34
         // Raised automatically on every GitHub build so each APK installs over the last one
-        versionCode = 5
-        versionName = "1.4"
+        versionCode = 6
+        versionName = "1.5"
     }
 
     signingConfigs {
