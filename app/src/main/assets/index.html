@@ -333,7 +333,7 @@ window.onAuth=u=>{ME=u;
 window.onAuthError=m=>{$('lmsg').textContent=m;say(m);toast(m)};
 window.onRemote=(json,at,pending,cache)=>{if(!ME)return;
  if(json===null){if(cache)return;firstHere=false;S.at=S.at||Date.now();keep();pushCloud();return}
- if(firstHere||at>(S.at||0)){try{S=fix(JSON.parse(json));firstHere=false;keep();open=-1;ex.clear();dx.clear();dOpen=null;draw()}catch(e){}}
+ if(firstHere||at>(S.at||0)){try{S=fix(JSON.parse(json));firstHere=false;keep();open=-1;ex.clear();dx.clear();dOpen=null;if(isAdmin())autoPublish();draw()}catch(e){}}
  else if(at<(S.at||0)){pushCloud();return}
  say(pending?'محفوظ على الموبايل، هيترفع لما النت يرجع':'محفوظ في حسابك ✓')};
 window.onShared=json=>{let y;try{y=JSON.parse(json)}catch(e){}if(!y)return;normSH(y);try{localStorage.setItem('dietShared',JSON.stringify(shPayload()))}catch(e){}draw()};
