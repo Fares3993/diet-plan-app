@@ -94,7 +94,6 @@ public class MainActivity extends Activity {
     private void announce() {
         FirebaseUser u = auth.getCurrentUser();
         if (userListener != null) { userListener.remove(); userListener = null; }
-        if (sharedListener != null) { sharedListener.remove(); sharedListener = null; }
         if (u == null) { js("onAuth(null)"); return; }
         js("onAuth({uid:" + q(u.getUid()) + ",email:" + q(u.getEmail()) + ",admin:" + isAdmin(u) + "})");
 
@@ -106,6 +105,11 @@ public class MainActivity extends Activity {
             Long at = snap.getLong("at");
             js("onRemote(" + q(snap.getString("json")) + "," + (at == null ? 0 : at) + "," + pending + "," + cache + ")");
         });
+    }
+
+    /** Shared catalog (admin's items, diets and meals) is public: listen once, for guests and signed-in users alike. */
+    private void attachShared() {
+        if (sharedListener != null) return;
         sharedListener = db.document("shared/catalog").addSnapshotListener((snap, err) -> {
             if (err != null || snap == null || !snap.exists()) return;
             js("onShared(" + q(snap.getString("json")) + ")");
@@ -168,7 +172,7 @@ public class MainActivity extends Activity {
 
     class Bridge {
         @JavascriptInterface public void ready() {
-            runOnUiThread(() -> { announce(); checkUpdate(); });
+            runOnUiThread(() -> { attachShared(); announce(); checkUpdate(); });
         }
         @JavascriptInterface public void signIn() { runOnUiThread(MainActivity.this::signIn); }
         @JavascriptInterface public void signOut() { runOnUiThread(MainActivity.this::signOut); }

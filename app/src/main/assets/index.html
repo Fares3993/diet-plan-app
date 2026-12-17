@@ -257,8 +257,12 @@ function fix(S){
 let KEY=localStorage.getItem('dietKey')||'diet',S=null;
 try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.items)S=x}catch(e){}
 S=fix(S||fresh());
-let SH={next:1000000000,items:[]};try{const y=JSON.parse(localStorage.getItem('dietShared'));if(y&&y.items)SH=y}catch(e){}
-SH.items.forEach(i=>i.sh=1);
+let SH={next:1000000000,nd:1,nm:1,items:[],diets:[],meals:[]};
+const normSH=y=>{if(!y||!Array.isArray(y.items))return;SH.items=y.items;SH.diets=y.diets||[];SH.meals=y.meals||[];SH.next=y.next||SH.next;SH.nd=y.nd||1;SH.nm=y.nm||1;SH.items.forEach(i=>i.sh=1)};
+try{normSH(JSON.parse(localStorage.getItem('dietShared')))}catch(e){}
+const findDiet=id=>id==null?null:(S.diets.find(x=>String(x.id)===String(id))||SH.diets.find(x=>String(x.id)===String(id))||null);
+const isShDiet=d=>String(d.id).startsWith('s');
+let armSh=null;
 const IT=()=>S.items.concat(SH.items);
 const cat=it=>S.cats.includes(it.g)?it.g:'أخرى';
 const group=(arr,fn,all)=>[...S.cats,'أخرى'].map(c=>{const x=arr.filter(it=>cat(it)===c);return x.length||(all&&c!=='أخرى')?`<div class="gh">${esc(c)}</div>`+x.map(fn).join(''):''}).join('');
@@ -271,7 +275,7 @@ const dayTotal=()=>{const all=[0,0,0,0];S.meals.forEach((m,i)=>{if(S.day.include
 const ring=(size,w,pct,col,track)=>{const r=(size-w)/2,c=2*Math.PI*r;return `<svg width="${size}" height="${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${track}" stroke-width="${w}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-Math.max(0,Math.min(1,pct)))}"/></svg>`};
 
 /* ---------- diet position & target ---------- */
-function dietPos(){if(!S.act)return null;const d=S.diets.find(x=>x.id===S.act.id);if(!d||!d.weeks.length)return null;
+function dietPos(){if(!S.act)return null;const d=findDiet(S.act.id);if(!d||!d.weeks.length)return null;
  const days=Math.max(0,dayDiff(S.act.start)),n=d.weeks.length;return{d,days,w:Math.min(Math.floor(days/7),n-1),dw:days%7,ended:days>=n*7}}
 function target(){const p=dietPos();
  if(p)return{t:p.d.weeks[p.w],label:p.ended?`${p.d.name} · الدايت خلص`:`${p.d.name} · الأسبوع ${p.w+1} من ${p.d.weeks.length} · اليوم ${p.dw+1}`};
@@ -283,11 +287,12 @@ const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let ME=null,firstHere=false,cloudT,tT;
 const isAdmin=()=>!!(ME&&ME.admin);
 function pushCloud(){if(!ME||!window.Android)return;clearTimeout(cloudT);cloudT=setTimeout(()=>Android.save(JSON.stringify(S),S.at),700)}
-function pushShared(){try{localStorage.setItem('dietShared',JSON.stringify(SH))}catch(e){}if(window.Android)Android.saveShared(JSON.stringify({next:SH.next,items:SH.items.map(({sh,...r})=>r)}))}
+function shPayload(){return{next:SH.next,nd:SH.nd,nm:SH.nm,items:SH.items.map(({sh,...r})=>r),diets:SH.diets,meals:SH.meals}}
+function pushShared(){const j=JSON.stringify(shPayload());try{localStorage.setItem('dietShared',j)}catch(e){}if(window.Android)Android.saveShared(j)}
 const store=()=>{S.at=Date.now();keep();if(ME&&window.Android){pushCloud();say('بيتسيف على حسابك…')}else say('محفوظ على الموبايل ✓')};
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),3500)}
 window.onSaved=at=>{if(at===S.at){say('محفوظ في حسابك ✓');toast(isAdmin()?'✓ الأدمن: البيانات الجديدة اتسيفت على جوجل':'✓ بياناتك اتسيفت على حسابك')}};
-window.onSharedSaved=()=>toast('✓ الأدمن: الأصناف العامة اتسيفت على جوجل وهيشوفها كل المستخدمين');
+window.onSharedSaved=()=>toast('✓ الأدمن: التغيير اتسيف للكل');
 
 /* ---------- account ---------- */
 function showLogin(on){$('login').hidden=!on}
@@ -317,7 +322,7 @@ window.onRemote=(json,at,pending,cache)=>{if(!ME)return;
  if(firstHere||at>(S.at||0)){try{S=fix(JSON.parse(json));firstHere=false;keep();open=-1;ex.clear();dx.clear();dOpen=null;draw()}catch(e){}}
  else if(at<(S.at||0)){pushCloud();return}
  say(pending?'محفوظ على الموبايل، هيترفع لما النت يرجع':'محفوظ في حسابك ✓')};
-window.onShared=json=>{let y;try{y=JSON.parse(json)}catch(e){}if(!y||!Array.isArray(y.items))y={next:1000000000,items:[]};y.items.forEach(i=>i.sh=1);SH=y;try{localStorage.setItem('dietShared',JSON.stringify(SH))}catch(e){}draw()};
+window.onShared=json=>{let y;try{y=JSON.parse(json)}catch(e){}if(!y)return;normSH(y);try{localStorage.setItem('dietShared',JSON.stringify(shPayload()))}catch(e){}draw()};
 window.onUpdate=(url,notes)=>{$('umsg').textContent='فيه نسخة جديدة'+(notes&&notes!=='null'?': '+notes:'');$('upd').dataset.url=url;$('update').hidden=false};
 $('upd').onclick=()=>{if(window.Android)Android.openUrl($('upd').dataset.url)};
 
@@ -345,16 +350,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-un]');if(b
 
 /* target sheet */
 function tgx(){const v=$('dsel').value,p=dietPos();
- if(v){const d=S.diets.find(x=>x.id===+v);const same=p&&p.d.id===d.id;const w=same?p.w+1:1,dd=same?p.dw+1:1;
+ if(v){const d=findDiet(v);const same=p&&String(p.d.id)===String(d.id);const w=same?p.w+1:1,dd=same?p.dw+1:1;
   $('tgx').innerHTML=`<div class="form"><label class="f">إنت دلوقتي في الأسبوع<select class="in" id="tw">${d.weeks.map((_,i)=>`<option value="${i+1}" ${i+1===w?'selected':''}>${i+1}</option>`).join('')}</select></label><label class="f">اليوم<select class="in" id="tdy">${[1,2,3,4,5,6,7].map(i=>`<option ${i===dd?'selected':''}>${i}</option>`).join('')}</select></label><small class="w2" id="tst"></small></div>`;
   const upd=()=>{const off=(+$('tw').value-1)*7+(+$('tdy').value-1);const s=new Date();s.setDate(s.getDate()-off);$('tst').textContent='يعني الدايت بدأ يوم '+s.toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long'})};
   $('tw').onchange=$('tdy').onchange=upd;upd()}
  else $('tgx').innerHTML=`<div class="form">${LBL.map((l,j)=>`<label class="f">${l}<input class="in" type="number" min="0" inputmode="decimal" id="tk${j}" value="${S.target[j]||''}"></label>`).join('')}</div>`}
-$('dpill').onclick=()=>{$('dsel').innerHTML=`<option value="">بدون دايت (هدف يدوي)</option>`+S.diets.map(d=>`<option value="${d.id}" ${S.act&&S.act.id===d.id?'selected':''}>${esc(d.name)}</option>`).join('');tgx();$('tgdlg').showModal()};
+$('dpill').onclick=()=>{$('dsel').innerHTML=`<option value="">بدون دايت (هدف يدوي)</option>`+[...S.diets.map(d=>[d,false]),...SH.diets.map(d=>[d,true])].map(([d,sh])=>`<option value="${d.id}" ${S.act&&String(S.act.id)===String(d.id)?'selected':''}>${esc(d.name)}${sh?' · عام':''}</option>`).join('');tgx();$('tgdlg').showModal()};
 $('dsel').onchange=tgx;
 $('tgc').onclick=()=>$('tgdlg').close();
 $('tgsave').onclick=()=>{const v=$('dsel').value;
- if(v){const off=(+$('tw').value-1)*7+(+$('tdy').value-1);const s=new Date();s.setDate(s.getDate()-off);S.act={id:+v,start:dstr(s)}}
+ if(v){const off=(+$('tw').value-1)*7+(+$('tdy').value-1);const s=new Date();s.setDate(s.getDate()-off);S.act={id:String(v),start:dstr(s)}}
  else{S.act=null;S.target=[0,1,2,3].map(j=>Math.max(0,+$('tk'+j).value||0))}
  store();$('tgdlg').close();totals();renderDiet()};
 
@@ -373,7 +378,7 @@ document.addEventListener('input',e=>{const d=e.target.dataset;if(d.g){S.meals[d
 document.addEventListener('toggle',e=>{const d=e.target.dataset;
  if(d.d!==undefined){const id=+d.d;e.target.open?dx.add(id):dx.delete(id)}
  if(d.i!==undefined){const i=+d.i;e.target.open?ex.add(i):ex.delete(i)}},true);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(!b)return;const i=+b.dataset.cp,n=S.meals.length;S.meals.push({...S.meals[i]});S.types[n]=S.types[i];S.labels[n]=S.labels[i]||'';S.names[n]=(S.names[i]||MEALS[S.types[i]])+' (نسخة)';S.desc[n]=S.desc[i]||'';S.mid[n]=S.nm++;$('mq').value='';ex.clear();open=n;gone=-1;store();draw();$('ms'+n).scrollIntoView({block:'center'});toast('اتعملت نسخة من الوجبة')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(!b)return;const i=+b.dataset.cp,n=S.meals.length;const {pub,...rest}=S.meals[i];S.meals.push({...rest});S.types[n]=S.types[i];S.labels[n]=S.labels[i]||'';S.names[n]=(S.names[i]||MEALS[S.types[i]])+' (نسخة)';S.desc[n]=S.desc[i]||'';S.mid[n]=S.nm++;$('mq').value='';ex.clear();open=n;gone=-1;store();draw();$('ms'+n).scrollIntoView({block:'center'});toast('اتعملت نسخة من الوجبة')});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-new],[data-rm],[data-open],[data-chip]');if(!t)return;const d=t.dataset;
  if(d.new!==undefined){S.types.push(+d.new);S.mid.push(S.nm++);S.meals.push({});const n=S.meals.length-1;S.labels[n]=S.names[n]=S.desc[n]='';open=n;gone=-1;store();draw();$('mdlg').close();$('ms'+open).scrollIntoView({block:'center'})}
  if(d.rm!==undefined){const i=+d.rm;if(gone!==i)gone=i;else{S.meals.splice(i,1);S.types.splice(i,1);S.day=S.day.filter(x=>x!==S.mid[i]);S.mid.splice(i,1);S.labels.splice(i,1);S.names.splice(i,1);S.desc.splice(i,1);ex.clear();gone=open=-1;store()}draw()}
@@ -383,15 +388,33 @@ document.addEventListener('change',e=>{const d=e.target.dataset;
  if(d.pick){const m=S.meals[d.m];e.target.checked?m[d.pick]=100:delete m[d.pick];store();draw()}});
 $('addm').onclick=()=>$('mdlg').showModal();
 $('mx').onclick=()=>$('mdlg').close();
+function sharedMealsHTML(){if(!SH.meals.length)return '';
+ return `<div class="gh">وجبات عامة من الأدمن</div>`+SH.meals.map(sm=>{const a=sum(sm.m);
+  const rows=Object.keys(sm.m).map(k=>{const it=IT().find(x=>String(x.id)===k);return it?`<div class="ing"><span>${esc(it.n)}</span><b>${sm.m[k]} جم</b></div>`:''}).join('');
+  return `<div class="card meal" data-shm="${sm.id}"><div class="mrow" style="cursor:default"><span class="ic" style="background:${MBG[sm.type]}">${MICON[sm.type]}</span><span class="mt"><b>${MEALS[sm.type]}</b>${sm.label?`<span class="tag">${esc(sm.label)}</span>`:''}<small>${esc(sm.desc||'')||'&nbsp;'}</small></span><span class="kc">${Math.round(a[0])} <small>سعر</small></span></div><div class="body"><small>${line(a)}</small>${rows}<div class="acts"><button class="btn main" data-cpm="${sm.id}">+ ضيفها لوجباتي</button>${isAdmin()?`<button class="btn danger" data-unm="${sm.id}">${armSh===sm.id?'متأكد؟':'إزالة من العام'}</button>`:''}</div></div></div>`}).join('')
+ +`<div class="gh">وجباتي</div>`}
+function publishMeal(i){if(!isAdmin())return;const m=S.meals[i];const ids=Object.keys(m).filter(k=>k!=='pub');
+ if(!ids.length){toast('ضيف أصناف للوجبة الأول');return}
+ if(ids.some(k=>S.items.some(x=>String(x.id)===k))){toast('الوجبة فيها أصناف مش عامة. عمّم الأصناف دي الأول من صفحة الأصناف');return}
+ const id=m.pub||('m'+(SH.nm++));const w={};ids.forEach(k=>w[k]=m[k]);
+ const entry={id,type:S.types[i],label:S.labels[i]||'',desc:S.desc[i]||'',m:w};
+ const j=SH.meals.findIndex(x=>x.id===id);if(j>=0)SH.meals[j]=entry;else SH.meals.push(entry);
+ m.pub=id;store();pushShared();draw();toast('الوجبة اتنشرت للكل ✓')}
+function copyMeal(sm){S.meals.push({...sm.m});S.types.push(sm.type);S.mid.push(S.nm++);S.labels.push(sm.label||'');S.desc.push(sm.desc||'');S.names.push('');
+ const n=S.meals.length-1;S.meals[n].pub=sm.id;open=n;gone=-1;store();draw();toast('اتضافت لوجباتك ✓');$('ms'+n).scrollIntoView({block:'center'})}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-cpm],[data-unm],[data-pubm]');if(!a)return;const d=a.dataset;
+ if(d.cpm!==undefined){const sm=SH.meals.find(x=>x.id===d.cpm);if(sm)copyMeal(sm);return}
+ if(d.unm!==undefined){if(!isAdmin())return;if(armSh!==d.unm){armSh=d.unm;draw();return}SH.meals=SH.meals.filter(x=>x.id!==d.unm);armSh=null;pushShared();draw();toast('اتشالت من العام');return}
+ if(d.pubm!==undefined)publishMeal(+d.pubm)});
 function draw(){
- $('mlist').innerHTML=order().map(i=>{const m=S.meals[i];
+ $('mlist').innerHTML=sharedMealsHTML()+order().map(i=>{const m=S.meals[i];
   const lst=group(IT().filter(it=>open===i||m[it.id]!==undefined),it=>{const on=m[it.id]!==undefined;
    return `<div class="ing">${open===i?`<input type="checkbox" data-m="${i}" data-pick="${it.id}" ${on?'checked':''}>`:''}<span>${esc(it.n)}${on?`<small id="d${i}-${it.id}"></small>`:''}</span>${on?`<input class="in w" type="number" min="0" inputmode="decimal" aria-label="الوزن" value="${m[it.id]}" data-m="${i}" data-g="${it.id}"><small>جم</small>`:''}</div>`});
   return `<div class="card meal" data-s="${i}" id="ms${i}"><details data-i="${i}" ${ex.has(i)||open===i?'open':''}><summary class="mrow"><span class="ic" style="background:${MBG[S.types[i]]}">${MICON[S.types[i]]}</span><span class="mt"><b>${MEALS[S.types[i]]}</b><span class="tag" id="L${i}">${esc(S.labels[i]||'')}</span><small id="D${i}">${esc(S.desc[i]||'')||'&nbsp;'}</small></span><span class="kc" id="s${i}"></span></summary>
    <div class="body"><small id="ml${i}"></small>
     <input class="in" data-ds="${i}" placeholder="وصف الوجبة (اختياري)" aria-label="وصف الوجبة" value="${esc(S.desc[i]||'')}">
     <input class="in" data-l="${i}" list="kinds" aria-label="نوع الوجبة" placeholder="نوع الوجبة، مثلًا: هاي بروتين" value="${esc(S.labels[i]||'')}">
-    <div class="acts"><button class="btn ${open===i?'main':'soft'}" data-open="${i}">${open===i?'تم ✓':'اختار الأكل'}</button><button class="btn" data-cp="${i}">نسخ</button><button class="btn danger" data-rm="${i}">${gone===i?'متأكد؟':'حذف'}</button></div>
+    <div class="acts"><button class="btn ${open===i?'main':'soft'}" data-open="${i}">${open===i?'تم ✓':'اختار الأكل'}</button><button class="btn" data-cp="${i}">نسخ</button>${isAdmin()?`<button class="btn" data-pubm="${i}">📢 نشر</button>`:''}<button class="btn danger" data-rm="${i}">${gone===i?'متأكد؟':'حذف'}</button></div>
     ${lst||'<small>دوس "اختار الأكل" وضيف أصناف للوجبة.</small>'}</div></details></div>`}).join('')||`<div class="card empty"><div>🍽️</div>لسه مفيش وجبات. دوس "+ وجبة جديدة".</div>`;
  const sel=$('g').value;$('g').innerHTML=[...S.cats,'أخرى'].map(c=>`<option>${esc(c)}</option>`).join('');if(sel)$('g').value=sel;
  list();renderDiet();totals()}
@@ -427,38 +450,54 @@ $('ade').onclick=()=>{if(!armed2){armed2=true;$('ade').textContent='متأكد؟
 
 /* ---------- diet page ---------- */
 function renderDiet(){const box=$('dtbox'),p=dietPos();
- const d=S.diets.find(x=>x.id===dOpen);
+ const d=findDiet(dOpen);
  $('newd').hidden=!!d;
  if(!d){dOpen=null;
-  box.innerHTML=S.diets.length?S.diets.map(x=>`<div class="card dcard" data-od="${x.id}"><div class="row"><b>${esc(x.name)}</b><span class="tag">${x.weeks.length} أسبوع</span></div>${x.desc?`<small>${esc(x.desc)}</small>`:''}${p&&p.d.id===x.id?`<small class="link" style="margin-top:6px">● شغال دلوقتي · ${p.ended?'خلص':'الأسبوع '+(p.w+1)+' · اليوم '+(p.dw+1)}</small>`:''}</div>`).join('')
-   :`<div class="card empty"><div>📅</div>لسه مفيش دايتات.<br>دوس "+ دايت جديد" وحدد مدته وتارجت كل أسبوع.</div>`;
-  return}
- const cw=p&&p.d.id===d.id&&!p.ended?p.w:-1;
+  const card=(x,sh)=>`<div class="card dcard" data-od="${x.id}"><div class="row"><b>${esc(x.name)}</b><span class="tag">${x.weeks.length} أسبوع${sh?' · عام':''}</span></div>${x.desc?`<small>${esc(x.desc)}</small>`:''}${p&&String(p.d.id)===String(x.id)?`<small class="link" style="margin-top:6px">● شغال دلوقتي · ${p.ended?'خلص':'الأسبوع '+(p.w+1)+' · اليوم '+(p.dw+1)}</small>`:''}</div>`;
+  let h='';
+  if(SH.diets.length)h+=`<div class="gh">دايتات عامة من الأدمن</div>`+SH.diets.map(x=>card(x,true)).join('');
+  h+=(SH.diets.length?`<div class="gh">دايتاتي</div>`:'')+(S.diets.length?S.diets.map(x=>card(x,false)).join(''):`<div class="card empty"><div>📅</div>لسه مفيش دايتات خاصة بيك.<br>دوس "+ دايت جديد" أو انسخ دايت عام.</div>`);
+  box.innerHTML=h;return}
+ const sh=isShDiet(d),cw=p&&String(p.d.id)===String(d.id)&&!p.ended?p.w:-1;
+ const acts=sh
+  ?`<div class="acts" style="margin-top:12px"><button class="btn main" data-cpd="1">نسخ لدايتاتي</button>${isAdmin()?`<button class="btn danger" data-unpd="1">${dDel?'متأكد؟':'إزالة من العام'}</button>`:''}</div>`
+  :`<div class="acts" style="margin-top:12px">${isAdmin()?`<button class="btn main" data-pubd="1">📢 نشر للكل</button>`:''}<button class="btn soft" data-ed="1">تعديل</button><button class="btn danger" data-del="1">${dDel?'متأكد؟ امسحه':'حذف'}</button></div>`;
  box.innerHTML=`<button class="back" data-back="1">→ كل الدايتات</button>
-  <div class="card"><div class="dcard"><div class="row"><b style="font-size:1.25rem">${esc(d.name)}</b><span class="tag">${d.weeks.length} أسبوع</span></div>${d.desc?`<small>${esc(d.desc)}</small>`:''}</div>
-  <div class="acts" style="margin-top:12px"><button class="btn soft" data-ed="1">تعديل</button><button class="btn danger" data-del="1">${dDel?'متأكد؟ امسحه':'حذف الدايت'}</button></div></div>`+
-  d.weeks.map((w,i)=>`<div class="card wk${i===cw?' cur':''}" data-w="${i}"><div class="row"><b>الأسبوع ${i+1}</b>${i===cw?'<span class="tag">الأسبوع الحالي</span>':'<small>دوس للتعديل</small>'}</div><div class="vals">${w.map((v,j)=>`<div><b>${fmt(v)}</b><small><span class="dot" style="background:${MCOL[j]}"></span>${NM[j]}</small></div>`).join('')}</div></div>`).join('')}
-$('dtbox').addEventListener('click',e=>{const t=e.target;const d=S.diets.find(x=>x.id===dOpen);
+  <div class="card"><div class="row"><b style="font-size:1.25rem">${esc(d.name)}</b><span class="tag">${d.weeks.length} أسبوع${sh?' · عام':''}</span></div>${d.desc?`<small>${esc(d.desc)}</small>`:''}${acts}</div>`+
+  d.weeks.map((w,i)=>`<div class="card wk${i===cw?' cur':''}" data-w="${i}"${sh?' style="cursor:default"':''}><div class="row"><b>الأسبوع ${i+1}</b>${i===cw?'<span class="tag">الأسبوع الحالي</span>':(sh?'':'<small>دوس للتعديل</small>')}</div><div class="vals">${w.map((v,j)=>`<div><b>${fmt(v)}</b><small><span class="dot" style="background:${MCOL[j]}"></span>${NM[j]}</small></div>`).join('')}</div></div>`).join('')}
+$('dtbox').addEventListener('click',e=>{const t=e.target;const d=findDiet(dOpen);
  if(t.closest('[data-back]')){dOpen=null;dDel=false;renderDiet();return}
- if(t.closest('[data-ed]')&&d){openDietForm(d);return}
- if(t.closest('[data-del]')&&d){if(!dDel){dDel=true;renderDiet();return}
-  S.diets=S.diets.filter(x=>x.id!==dOpen);if(S.act&&S.act.id===dOpen)S.act=null;dOpen=null;dDel=false;store();renderDiet();totals();return}
- const od=t.closest('[data-od]');if(od){dOpen=+od.dataset.od;dDel=false;renderDiet();scrollTo(0,0);return}
- const w=t.closest('[data-w]');if(w&&d)openWeek(d,+w.dataset.w)});
+ const od=t.closest('[data-od]');if(od){dOpen=od.dataset.od;dDel=false;renderDiet();scrollTo(0,0);return}
+ if(!d)return;
+ const sh=isShDiet(d);
+ if(t.closest('[data-cpd]')){copyDiet(d);return}
+ if(t.closest('[data-unpd]')){if(!isAdmin())return;if(!dDel){dDel=true;renderDiet();return}SH.diets=SH.diets.filter(x=>x.id!==d.id);dDel=false;dOpen=null;pushShared();renderDiet();toast('اتشال من العام');return}
+ if(t.closest('[data-pubd]')){publishDiet(d);return}
+ if(t.closest('[data-ed]')&&!sh){openDietForm(d);return}
+ if(t.closest('[data-del]')&&!sh){if(!dDel){dDel=true;renderDiet();return}
+  S.diets=S.diets.filter(x=>x.id!==d.id);if(S.act&&String(S.act.id)===String(d.id))S.act=null;dOpen=null;dDel=false;store();renderDiet();totals();return}
+ const w=t.closest('[data-w]');if(w&&!sh)openWeek(d,+w.dataset.w)});
+function copyDiet(sd){const id=S.dn++;S.diets.push({id,name:sd.name,desc:sd.desc||'',weeks:sd.weeks.map(w=>w.slice())});store();dOpen=String(id);renderDiet();toast('اتنسخ لدايتاتك ✓')}
+function publishDiet(d){if(!isAdmin())return;const sid=d.pub||('s'+(SH.nd++));d.pub=sid;
+ const c={id:sid,name:d.name,desc:d.desc||'',weeks:d.weeks.map(w=>w.slice())};
+ const j=SH.diets.findIndex(x=>x.id===sid);if(j>=0)SH.diets[j]=c;else SH.diets.push(c);
+ store();pushShared();renderDiet();toast('الدايت اتنشر للكل ✓')}
 function openDietForm(d){dEdit=d?d.id:0;$('dtitle').textContent=d?'تعديل الدايت':'دايت جديد';$('dn').value=d?d.name:'';$('dw').value=d?d.weeks.length:6;$('dd').value=d?(d.desc||''):'';$('dmsg').textContent='';$('ddlg').showModal()}
 $('newd').onclick=()=>openDietForm(null);
 $('dcx').onclick=()=>$('ddlg').close();
+function syncPub(d){if(!d.pub)return;const c=SH.diets.find(x=>x.id===d.pub);if(c){c.name=d.name;c.desc=d.desc||'';c.weeks=d.weeks.map(x=>x.slice());pushShared()}}
 $('dsave').onclick=()=>{const n=$('dn').value.trim(),w=Math.round(+$('dw').value);
  if(!n){$('dmsg').textContent='اكتب اسم الدايت.';return}
  if(!(w>=1&&w<=104)){$('dmsg').textContent='المدة لازم تكون من 1 لـ 104 أسبوع.';return}
  const desc=$('dd').value.trim();
- if(dEdit){const d=S.diets.find(x=>x.id===dEdit);d.name=n;d.desc=desc;while(d.weeks.length<w)d.weeks.push([0,0,0,0]);d.weeks.length=w}
- else{const d={id:S.dn++,name:n,desc,weeks:Array.from({length:w},()=>[0,0,0,0])};S.diets.push(d);dOpen=d.id}
+ if(dEdit){const d=S.diets.find(x=>String(x.id)===String(dEdit));d.name=n;d.desc=desc;while(d.weeks.length<w)d.weeks.push([0,0,0,0]);d.weeks.length=w;syncPub(d)}
+ else{const d={id:S.dn++,name:n,desc,weeks:Array.from({length:w},()=>[0,0,0,0])};S.diets.push(d);dOpen=String(d.id)}
  store();$('ddlg').close();renderDiet();totals()};
 function openWeek(d,i){wEdit={did:d.id,i};$('wtitle').textContent=d.name+' · الأسبوع '+(i+1);
  ['wc','wp','wk','wf'].forEach((id,j)=>$(id).value=d.weeks[i][j]||'');$('wlg').showModal()}
-$('wsave').onclick=()=>{const d=S.diets.find(x=>x.id===wEdit.did);if(!d){$('wlg').close();return}
- d.weeks[wEdit.i]=['wc','wp','wk','wf'].map(id=>Math.max(0,+$(id).value||0));store();$('wlg').close();renderDiet();totals()};
+$('wsave').onclick=()=>{const d=S.diets.find(x=>String(x.id)===String(wEdit.did));if(!d){$('wlg').close();return}
+ d.weeks[wEdit.i]=['wc','wp','wk','wf'].map(id=>Math.max(0,+$(id).value||0));syncPub(d);
+ store();$('wlg').close();renderDiet();totals()};
 $('wcx').onclick=()=>$('wlg').close();
 
 /* close sheets by tapping the dark backdrop */
