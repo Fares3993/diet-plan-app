@@ -2,7 +2,7 @@
 <!-- Only permission: internet (added by Firebase) to sync with the account. Nothing else on the phone is read. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="خطة أكلي"
+        android:label="Diet Plan"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"

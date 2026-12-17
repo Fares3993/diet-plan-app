@@ -150,7 +150,7 @@ public class MainActivity extends Activity {
 
                     @Override
                     public void onError(GetCredentialException e) {
-                        if (e instanceof GetCredentialCancellationException) js("onAuthError('اتلغى تسجيل الدخول.')");
+                        if (e instanceof GetCredentialCancellationException) js("onAuthError('اتلغى تسجيل الدخول. لو اخترت الحساب وظهرت الرسالة دي ابعتها للمطور.')");
                         else js("onAuthError(" + q("تسجيل الدخول ما نجحش: " + e.getMessage()) + ")");
                     }
                 });
