@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each user's own data: only that user can read or write it. The admin cannot see it.
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    // Shared items: every signed-in user can read; only the admin can change.
+    match /shared/catalog {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null
+                   && request.auth.token.email == 'faresahmed3993@gmail.com'
+                   && request.auth.token.email_verified == true;
+    }
+    // Latest app version info, readable by everyone. Changed only from the Firebase console.
+    match /app/{doc} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}

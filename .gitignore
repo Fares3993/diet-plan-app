@@ -1,0 +1,10 @@
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+diet-plan.apk
+keystore/
+app/google-services.json
+local.properties
+diet-plan.apk

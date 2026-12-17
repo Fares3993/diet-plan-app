@@ -1,0 +1,4 @@
+<resources>
+    <!-- Google account that can add shared items for everyone (also set in firestore.rules) -->
+    <string name="admin_email" translatable="false">faresahmed3993@gmail.com</string>
+</resources>
