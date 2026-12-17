@@ -263,7 +263,7 @@ const normSH=y=>{if(!y||!Array.isArray(y.items))return;SH.items=y.items;SH.diets
 try{normSH(JSON.parse(localStorage.getItem('dietShared')))}catch(e){}
 const findDiet=id=>id==null?null:(S.diets.find(x=>String(x.id)===String(id))||SH.diets.find(x=>String(x.id)===String(id))||null);
 const isShDiet=d=>String(d.id).startsWith('s');
-let armSh=null;
+let armSh=null,shOpen=null;
 const IT=()=>S.items.concat(SH.items);
 const cat=it=>S.cats.includes(it.g)?it.g:'أخرى';
 const group=(arr,fn,all)=>[...S.cats,'أخرى'].map(c=>{const x=arr.filter(it=>cat(it)===c);return x.length||(all&&c!=='أخرى')?`<div class="gh">${esc(c)}</div>`+x.map(fn).join(''):''}).join('');
@@ -406,7 +406,7 @@ $('mx').onclick=()=>$('mdlg').close();
 function sharedMealsHTML(){const mineM=isAdmin()?new Set(S.meals.map(m=>m.pub).filter(Boolean)):new Set();const shM=SH.meals.filter(sm=>!mineM.has(sm.id));if(!shM.length)return '';
  return `<div class="gh">وجبات عامة من الأدمن</div>`+shM.map(sm=>{const a=sum(sm.m);
   const rows=Object.keys(sm.m).map(k=>{const it=IT().find(x=>String(x.id)===k);return it?`<div class="ing"><span>${esc(it.n)}</span><b>${sm.m[k]} جم</b></div>`:''}).join('');
-  return `<div class="card meal" data-shm="${sm.id}"><div class="mrow" style="cursor:default"><span class="ic" style="background:${MBG[sm.type]}">${MICON[sm.type]}</span><span class="mt"><b>${MEALS[sm.type]}</b>${sm.label?`<span class="tag">${esc(sm.label)}</span>`:''}<small>${esc(sm.desc||'')||'&nbsp;'}</small></span><span class="kc">${Math.round(a[0])} <small>سعر</small></span></div><div class="body"><small>${line(a)}</small>${rows}<div class="acts"><button class="btn main" data-cpm="${sm.id}">+ ضيفها لوجباتي</button>${isAdmin()?`<button class="btn danger" data-unm="${sm.id}">${armSh===sm.id?'متأكد؟':'إزالة من العام'}</button>`:''}</div></div></div>`}).join('')
+  return `<div class="card meal" data-shm="${sm.id}"><div class="mrow" data-shopen="${sm.id}" style="cursor:pointer"><span class="ic" style="background:${MBG[sm.type]}">${MICON[sm.type]}</span><span class="mt"><b>${MEALS[sm.type]}</b>${sm.label?`<span class="tag">${esc(sm.label)}</span>`:''}<small>${esc(sm.desc||'')||'&nbsp;'}</small></span><span class="kc">${Math.round(a[0])} <small>سعر</small></span></div>${shOpen===sm.id?`<div class="body"><small>${line(a)}</small>${rows}<div class="acts"><button class="btn main" data-cpm="${sm.id}">+ ضيفها لوجباتي</button>${isAdmin()?`<button class="btn danger" data-unm="${sm.id}">${armSh===sm.id?'متأكد؟':'إزالة من العام'}</button>`:''}</div></div>`:''}</div>`}).join('')
  +`<div class="gh">وجباتي</div>`}
 function publishMeal(i){if(!isAdmin())return;const m=S.meals[i];const ids=Object.keys(m).filter(k=>k!=='pub');
  if(!ids.length){toast('ضيف أصناف للوجبة الأول');return}
@@ -417,7 +417,8 @@ function publishMeal(i){if(!isAdmin())return;const m=S.meals[i];const ids=Object
  m.pub=id;store();pushShared();draw();toast('الوجبة اتنشرت للكل ✓')}
 function copyMeal(sm){S.meals.push({...sm.m});S.types.push(sm.type);S.mid.push(S.nm++);S.labels.push(sm.label||'');S.desc.push(sm.desc||'');S.names.push('');
  const n=S.meals.length-1;S.meals[n].pub=sm.id;open=n;gone=-1;store();draw();toast('اتضافت لوجباتك ✓');$('ms'+n).scrollIntoView({block:'center'})}
-document.addEventListener('click',e=>{const a=e.target.closest('[data-cpm],[data-unm],[data-pubm]');if(!a)return;const d=a.dataset;
+document.addEventListener('click',e=>{const so=e.target.closest('[data-shopen]');if(so){shOpen=shOpen===so.dataset.shopen?null:so.dataset.shopen;draw();return}
+ const a=e.target.closest('[data-cpm],[data-unm],[data-pubm]');if(!a)return;const d=a.dataset;
  if(d.cpm!==undefined){const sm=SH.meals.find(x=>x.id===d.cpm);if(sm)copyMeal(sm);return}
  if(d.unm!==undefined){if(!isAdmin())return;if(armSh!==d.unm){armSh=d.unm;draw();return}SH.meals=SH.meals.filter(x=>x.id!==d.unm);armSh=null;for(let i=S.meals.length-1;i>=0;i--)if(S.meals[i].pub===d.unm)S.meals.splice(i,1);SH.meals=SH.meals.filter(x=>x.id!==d.unm);armSh=null;store();pushShared();draw();toast('اتشالت من العام');return}
  if(d.pubm!==undefined)publishMeal(+d.pubm)});
