@@ -289,7 +289,21 @@ const isAdmin=()=>!!(ME&&ME.admin);
 function pushCloud(){if(!ME||!window.Android)return;clearTimeout(cloudT);cloudT=setTimeout(()=>Android.save(JSON.stringify(S),S.at),700)}
 function shPayload(){return{next:SH.next,nd:SH.nd,nm:SH.nm,items:SH.items.map(({sh,...r})=>r),diets:SH.diets,meals:SH.meals}}
 function pushShared(){const j=JSON.stringify(shPayload());try{localStorage.setItem('dietShared',j)}catch(e){}if(window.Android)Android.saveShared(j)}
-const store=()=>{S.at=Date.now();keep();if(ME&&window.Android){pushCloud();say('بيتسيف على حسابك…')}else say('محفوظ على الموبايل ✓')};
+/* Admin only: everything the admin has added goes to the shared catalog automatically. */
+function autoPublish(){let ch=false;
+ const sync=(list,id,obj)=>{const j=list.findIndex(x=>x.id===id);const old=j>=0?JSON.stringify(list[j]):'';if(j>=0)list[j]=obj;else list.push(obj);if(old!==JSON.stringify(obj))ch=true};
+ S.meals.forEach(m=>Object.keys(m).forEach(k=>{if(k==='pub')return;const it=S.items.find(x=>String(x.id)===k);if(!it)return;
+  const nid=SH.next++;SH.items.push({...it,id:nid,sh:1});S.items=S.items.filter(x=>x!==it);m[nid]=m[k];delete m[k];ch=true}));
+ S.diets.forEach(d=>{if(!d.pub)d.pub='s'+(SH.nd++);sync(SH.diets,d.pub,{id:d.pub,name:d.name,desc:d.desc||'',weeks:d.weeks.map(w=>w.slice())})});
+ S.meals.forEach((m,i)=>{const ids=Object.keys(m).filter(k=>k!=='pub');
+  if(!ids.length||ids.some(k=>!SH.items.some(x=>String(x.id)===k)))return;
+  if(!m.pub)m.pub='m'+(SH.nm++);const w={};ids.forEach(k=>w[k]=m[k]);
+  sync(SH.meals,m.pub,{id:m.pub,type:S.types[i],label:S.labels[i]||'',desc:S.desc[i]||'',m:w})});
+ if(ch)pushShared();
+}
+function removeMeal(i){const pid=S.meals[i].pub;if(pid){SH.meals=SH.meals.filter(x=>x.id!==pid);pushShared()}
+ S.meals.splice(i,1);S.types.splice(i,1);S.day=S.day.filter(x=>x!==S.mid[i]);S.mid.splice(i,1);S.labels.splice(i,1);S.names.splice(i,1);S.desc.splice(i,1);ex.clear();gone=open=-1;store()}
+const store=()=>{S.at=Date.now();if(isAdmin())autoPublish();keep();if(ME&&window.Android){pushCloud();say('بيتسيف على حسابك…')}else say('محفوظ على الموبايل ✓')};
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),3500)}
 window.onSaved=at=>{if(at===S.at){say('محفوظ في حسابك ✓');toast(isAdmin()?'✓ الأدمن: البيانات الجديدة اتسيفت على جوجل':'✓ بياناتك اتسيفت على حسابك')}};
 window.onSharedSaved=()=>toast('✓ الأدمن: التغيير اتسيف للكل');
@@ -381,7 +395,7 @@ document.addEventListener('toggle',e=>{const d=e.target.dataset;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(!b)return;const i=+b.dataset.cp,n=S.meals.length;const {pub,...rest}=S.meals[i];S.meals.push({...rest});S.types[n]=S.types[i];S.labels[n]=S.labels[i]||'';S.names[n]=(S.names[i]||MEALS[S.types[i]])+' (نسخة)';S.desc[n]=S.desc[i]||'';S.mid[n]=S.nm++;$('mq').value='';ex.clear();open=n;gone=-1;store();draw();$('ms'+n).scrollIntoView({block:'center'});toast('اتعملت نسخة من الوجبة')});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-new],[data-rm],[data-open],[data-chip]');if(!t)return;const d=t.dataset;
  if(d.new!==undefined){S.types.push(+d.new);S.mid.push(S.nm++);S.meals.push({});const n=S.meals.length-1;S.labels[n]=S.names[n]=S.desc[n]='';open=n;gone=-1;store();draw();$('mdlg').close();$('ms'+open).scrollIntoView({block:'center'})}
- if(d.rm!==undefined){const i=+d.rm;if(gone!==i)gone=i;else{S.meals.splice(i,1);S.types.splice(i,1);S.day=S.day.filter(x=>x!==S.mid[i]);S.mid.splice(i,1);S.labels.splice(i,1);S.names.splice(i,1);S.desc.splice(i,1);ex.clear();gone=open=-1;store()}draw()}
+ if(d.rm!==undefined){const i=+d.rm;if(gone!==i)gone=i;else removeMeal(i);draw()}
  if(d.open!==undefined){open=open===+d.open?-1:+d.open;draw()}
  if(d.chip!==undefined){filt=d.chip;list()}});
 document.addEventListener('change',e=>{const d=e.target.dataset;
@@ -404,7 +418,7 @@ function copyMeal(sm){S.meals.push({...sm.m});S.types.push(sm.type);S.mid.push(S
  const n=S.meals.length-1;S.meals[n].pub=sm.id;open=n;gone=-1;store();draw();toast('اتضافت لوجباتك ✓');$('ms'+n).scrollIntoView({block:'center'})}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-cpm],[data-unm],[data-pubm]');if(!a)return;const d=a.dataset;
  if(d.cpm!==undefined){const sm=SH.meals.find(x=>x.id===d.cpm);if(sm)copyMeal(sm);return}
- if(d.unm!==undefined){if(!isAdmin())return;if(armSh!==d.unm){armSh=d.unm;draw();return}SH.meals=SH.meals.filter(x=>x.id!==d.unm);armSh=null;pushShared();draw();toast('اتشالت من العام');return}
+ if(d.unm!==undefined){if(!isAdmin())return;if(armSh!==d.unm){armSh=d.unm;draw();return}SH.meals=SH.meals.filter(x=>x.id!==d.unm);armSh=null;for(let i=S.meals.length-1;i>=0;i--)if(S.meals[i].pub===d.unm)S.meals.splice(i,1);SH.meals=SH.meals.filter(x=>x.id!==d.unm);armSh=null;store();pushShared();draw();toast('اتشالت من العام');return}
  if(d.pubm!==undefined)publishMeal(+d.pubm)});
 function draw(){
  $('mlist').innerHTML=sharedMealsHTML()+order().map(i=>{const m=S.meals[i];
@@ -414,7 +428,7 @@ function draw(){
    <div class="body"><small id="ml${i}"></small>
     <input class="in" data-ds="${i}" placeholder="وصف الوجبة (اختياري)" aria-label="وصف الوجبة" value="${esc(S.desc[i]||'')}">
     <input class="in" data-l="${i}" list="kinds" aria-label="نوع الوجبة" placeholder="نوع الوجبة، مثلًا: هاي بروتين" value="${esc(S.labels[i]||'')}">
-    <div class="acts"><button class="btn ${open===i?'main':'soft'}" data-open="${i}">${open===i?'تم ✓':'اختار الأكل'}</button><button class="btn" data-cp="${i}">نسخ</button>${isAdmin()?`<button class="btn" data-pubm="${i}">📢 نشر</button>`:''}<button class="btn danger" data-rm="${i}">${gone===i?'متأكد؟':'حذف'}</button></div>
+    <div class="acts"><button class="btn ${open===i?'main':'soft'}" data-open="${i}">${open===i?'تم ✓':'اختار الأكل'}</button><button class="btn" data-cp="${i}">نسخ</button><button class="btn danger" data-rm="${i}">${gone===i?'متأكد؟':'حذف'}</button></div>
     ${lst||'<small>دوس "اختار الأكل" وضيف أصناف للوجبة.</small>'}</div></details></div>`}).join('')||`<div class="card empty"><div>🍽️</div>لسه مفيش وجبات. دوس "+ وجبة جديدة".</div>`;
  const sel=$('g').value;$('g').innerHTML=[...S.cats,'أخرى'].map(c=>`<option>${esc(c)}</option>`).join('');if(sel)$('g').value=sel;
  list();renderDiet();totals()}
@@ -430,10 +444,10 @@ function reset(){edit=0;['n','c','p','k','f','t'].forEach(k=>$(k).value='');$('s
 $('save').onclick=()=>{const n=$('n').value.trim();if(!n){$('msg').textContent='اكتب اسم الصنف الأول.';return}
  const data={g:$('g').value,n,v:['c','p','k','f'].map(k=>Math.max(0,+$(k).value||0)),t:$('t').value.trim()};
  if(edit){const it=IT().find(x=>x.id===edit);Object.assign(it,data);if(it.sh)pushShared();else store()}
- else if(isAdmin()&&$('sh').checked){SH.items.push({id:SH.next++,...data,sh:1});pushShared()}
+ else if(isAdmin()){SH.items.push({id:SH.next++,...data,sh:1});pushShared()}
  else{S.items.push({id:S.next++,...data});store()}
  reset();draw();$('dlg').close()};
-$('new').onclick=()=>{reset();$('msg').textContent='';$('shw').hidden=!isAdmin();if(filt)$('g').value=filt;$('dlg').showModal()};
+$('new').onclick=()=>{reset();$('msg').textContent='';$('shw').hidden=true;if(filt)$('g').value=filt;$('dlg').showModal()};
 $('x').onclick=()=>{reset();$('dlg').close()};
 $('newc').onclick=()=>{$('nc').value='';$('cdlg').showModal()};
 $('addc').onclick=()=>{const c=$('nc').value.trim();if(!c)return;if(c!=='أخرى'&&!S.cats.includes(c)){S.cats.push(c);store()}$('nc').value='';draw();$('g').value=c;$('cdlg').close()};
@@ -461,7 +475,7 @@ function renderDiet(){const box=$('dtbox'),p=dietPos();
  const sh=isShDiet(d),cw=p&&String(p.d.id)===String(d.id)&&!p.ended?p.w:-1;
  const acts=sh
   ?`<div class="acts" style="margin-top:12px"><button class="btn main" data-cpd="1">نسخ لدايتاتي</button>${isAdmin()?`<button class="btn danger" data-unpd="1">${dDel?'متأكد؟':'إزالة من العام'}</button>`:''}</div>`
-  :`<div class="acts" style="margin-top:12px">${isAdmin()?`<button class="btn main" data-pubd="1">📢 نشر للكل</button>`:''}<button class="btn soft" data-ed="1">تعديل</button><button class="btn danger" data-del="1">${dDel?'متأكد؟ امسحه':'حذف'}</button></div>`;
+  :`<div class="acts" style="margin-top:12px"><button class="btn soft" data-ed="1">تعديل</button><button class="btn danger" data-del="1">${dDel?'متأكد؟ امسحه':'حذف'}</button></div>`;
  box.innerHTML=`<button class="back" data-back="1">→ كل الدايتات</button>
   <div class="card"><div class="row"><b style="font-size:1.25rem">${esc(d.name)}</b><span class="tag">${d.weeks.length} أسبوع${sh?' · عام':''}</span></div>${d.desc?`<small>${esc(d.desc)}</small>`:''}${acts}</div>`+
   d.weeks.map((w,i)=>`<div class="card wk${i===cw?' cur':''}" data-w="${i}"${sh?' style="cursor:default"':''}><div class="row"><b>الأسبوع ${i+1}</b>${i===cw?'<span class="tag">الأسبوع الحالي</span>':(sh?'':'<small>دوس للتعديل</small>')}</div><div class="vals">${w.map((v,j)=>`<div><b>${fmt(v)}</b><small><span class="dot" style="background:${MCOL[j]}"></span>${NM[j]}</small></div>`).join('')}</div></div>`).join('')}
@@ -471,11 +485,11 @@ $('dtbox').addEventListener('click',e=>{const t=e.target;const d=findDiet(dOpen)
  if(!d)return;
  const sh=isShDiet(d);
  if(t.closest('[data-cpd]')){copyDiet(d);return}
- if(t.closest('[data-unpd]')){if(!isAdmin())return;if(!dDel){dDel=true;renderDiet();return}SH.diets=SH.diets.filter(x=>x.id!==d.id);dDel=false;dOpen=null;pushShared();renderDiet();toast('اتشال من العام');return}
+ if(t.closest('[data-unpd]')){if(!isAdmin())return;if(!dDel){dDel=true;renderDiet();return}SH.diets=SH.diets.filter(x=>x.id!==d.id);S.diets=S.diets.filter(x=>x.pub!==d.id);if(S.act&&!findDiet(S.act.id))S.act=null;dDel=false;dOpen=null;pushShared();store();renderDiet();totals();toast('اتشال من العام');return}
  if(t.closest('[data-pubd]')){publishDiet(d);return}
  if(t.closest('[data-ed]')&&!sh){openDietForm(d);return}
  if(t.closest('[data-del]')&&!sh){if(!dDel){dDel=true;renderDiet();return}
-  S.diets=S.diets.filter(x=>x.id!==d.id);if(S.act&&String(S.act.id)===String(d.id))S.act=null;dOpen=null;dDel=false;store();renderDiet();totals();return}
+  S.diets=S.diets.filter(x=>x.id!==d.id);if(d.pub){SH.diets=SH.diets.filter(x=>x.id!==d.pub);pushShared()}if(S.act&&String(S.act.id)===String(d.id))S.act=null;dOpen=null;dDel=false;store();renderDiet();totals();return}
  const w=t.closest('[data-w]');if(w&&!sh)openWeek(d,+w.dataset.w)});
 function copyDiet(sd){const id=S.dn++;S.diets.push({id,name:sd.name,desc:sd.desc||'',weeks:sd.weeks.map(w=>w.slice())});store();dOpen=String(id);renderDiet();toast('اتنسخ لدايتاتك ✓')}
 function publishDiet(d){if(!isAdmin())return;const sid=d.pub||('s'+(SH.nd++));d.pub=sid;
