@@ -142,10 +142,9 @@ dialog h2{font-size:1.2rem;font-weight:800;margin-bottom:4px}
 <!-- ================= DAY ================= -->
 <div id="pd">
  <button class="pill" id="dpill"></button>
- <div style="display:flex;gap:16px;justify-content:center;margin:-2px 0 8px"><button class="link" id="ovb">✏️ بروتين وكارب</button><button class="link" id="hsb">📅 السجل (30 يوم)</button></div>
  <div class="card hero" id="hero"></div>
  <div class="macs" id="macs"></div>
- <div class="sec"><h3>وجبات اليوم</h3><button class="link" id="pickd"></button></div>
+ <div class="sec"><h3>وجبات اليوم</h3><span><button class="link" id="hsb">📅 السجل</button> <button class="link" id="pickd"></button></span></div>
  <div id="dlist"></div>
  <button class="btn wide" id="clr" style="margin-top:4px;color:var(--dim)">مسح كل وجبات اليوم</button>
 </div>
@@ -184,8 +183,8 @@ dialog h2{font-size:1.2rem;font-weight:800;margin-bottom:4px}
 <!-- ================= SHEETS ================= -->
 <dialog id="accdlg"><div class="grab"></div><div id="accb"></div><div style="height:10px"></div><button class="btn wide" id="accx">إغلاق</button></dialog>
 
-<dialog id="ovdlg"><div class="grab"></div><h2>بروتين وكارب كل يوم</h2><small>التعديل ده بيتطبق على كل الأيام لحد ما تغيره، وبيظهر في صفحة اليوم بس، مش في صفحة الدايت.</small>
- <div class="form"><label class="f">بروتين (جم)<input class="in" type="number" min="0" inputmode="decimal" id="ovp"></label><label class="f">كارب (جم)<input class="in" type="number" min="0" inputmode="decimal" id="ovc"></label></div>
+<dialog id="ovdlg"><div class="grab"></div><h2 id="ovh"></h2><small>التعديل ده بيتطبق على كل الأيام لحد ما تغيره، وبيظهر في صفحة اليوم بس، مش في الدايت.</small>
+ <div class="form"><label class="f">الهدف لكل يوم<input class="in" type="number" min="0" inputmode="decimal" id="ovv"></label></div>
  <div class="acts" style="margin-top:12px"><button class="btn main" id="ovsave">حفظ</button><button class="btn" id="ovclr">رجّع للدايت</button><button class="btn" id="ovx">إغلاق</button></div></dialog>
 <dialog id="hsdlg"><div class="grab"></div><h2>السجل (آخر 30 يوم)</h2><small>كل يوم: المفروض تاخد كام، وأكلت كام، والفرق.</small><div id="hslist" style="margin-top:10px"></div><div class="acts" style="margin-top:12px"><button class="btn" id="hsx">إغلاق</button></div></dialog>
 <dialog id="tgdlg"><div class="grab"></div><h2>هدف اليوم</h2><small>اختار الدايت وحدد إنت فين فيه، أو اكتب هدفك بإيدك.</small>
@@ -251,7 +250,7 @@ const dayDiff=s=>{const [y,m,d]=s.split('-').map(Number);const a=new Date(y,m-1,
 const fresh=()=>({next:1008,items:[],meals:[]});
 const STARTER=['طماطم','خيار','خبز بلدي','لحم بقري مطبوخ','صدور فراخ مطبوخة','أرز مطبوخ','بيض مسلوق'];
 function fix(S){
- if(!S.ovr)S.ovr={p:null,c:null};
+ if(!S.ovr)S.ovr=[null,null,null,null];else if(!Array.isArray(S.ovr))S.ovr=[S.ovr.p??null,S.ovr.c??null,null,null];
  if(!S.hist)S.hist={};
  if(!S.cats){S.cats=['خضار','فاكهة','دهون صحية','كارب','بروتين','سناكس'];const D={'طماطم':'خضار','خيار':'خضار','خبز بلدي':'كارب','أرز مطبوخ':'كارب','لحم بقري مطبوخ':'بروتين','صدور فراخ مطبوخة':'بروتين','بيض مسلوق':'بروتين'};S.items.forEach(it=>{if(!it.g&&D[it.n])it.g=D[it.n]})}
  if(!S.types)S.types=[0,1,2,3];
@@ -287,7 +286,7 @@ const ring=(size,w,pct,col,track)=>{const r=(size-w)/2,c=2*Math.PI*r;return `<sv
 /* ---------- diet position & target ---------- */
 function dietPos(){if(!S.act)return null;const d=findDiet(S.act.id);if(!d||!d.weeks.length)return null;
  const days=Math.max(0,dayDiff(S.act.start)),n=d.weeks.length;return{d,days,w:Math.min(Math.floor(days/7),n-1),dw:days%7,ended:days>=n*7}}
-function applyOvr(t){t=[...(t||[0,0,0,0])];if(S.ovr&&S.ovr.p!=null)t[1]=S.ovr.p;if(S.ovr&&S.ovr.c!=null)t[2]=S.ovr.c;return t}
+function applyOvr(t){t=[...(t||[0,0,0,0])];[0,1,2,3].forEach(j=>{if(S.ovr&&S.ovr[j]!=null)t[j]=S.ovr[j]});return t}
 function target(){const p=dietPos();
  if(p)return{t:applyOvr(p.d.weeks[p.w]),label:p.ended?`${p.d.name} · الدايت خلص`:`${p.d.name} · الأسبوع ${p.w+1} من ${p.d.weeks.length} · اليوم ${p.dw+1}`};
  return{t:applyOvr(S.target),label:'هدف يدوي'}}
@@ -365,10 +364,10 @@ $('upd').onclick=()=>{if(window.Android)Android.openUrl($('upd').dataset.url)};
 function hero(){const tg=target(),a=dayTotal(),T=tg.t;
  $('dpill').innerHTML=`🎯 ${esc(tg.label)} <b>· تعديل</b>`;
  const t=T[0]||0,left=t-a[0],over=t>0&&left<0;
- $('hero').innerHTML=`<div class="ring${over?' over':''}">${ring(150,14,t?a[0]/t:0,over?'var(--bad)':'var(--g)','var(--field)')}<div class="c">${t?`<b>${over?'+'+Math.round(-left):Math.round(left)}</b><small>${over?'عديت الهدف':'سعرة متبقية'}</small>`:`<b>${Math.round(a[0])}</b><small>سعرة النهارده</small>`}</div></div>
+ $('hero').innerHTML=`<div class="ring${over?' over':''}" data-ov="0" style="cursor:pointer">${ring(150,14,t?a[0]/t:0,over?'var(--bad)':'var(--g)','var(--field)')}<div class="c">${t?`<b>${over?'+'+Math.round(-left):Math.round(left)}</b><small>${over?'عديت الهدف':'سعرة متبقية'}</small>`:`<b>${Math.round(a[0])}</b><small>سعرة النهارده</small>`}</div></div>
   <div class="hs"><div><small>أكلت</small><b>${Math.round(a[0])}</b></div><div><small>الهدف</small><b>${t?Math.round(t):'—'}</b></div></div>`;
  $('macs').innerHTML=[1,2,3].map(j=>{const tv=T[j]||0,v=a[j],d=tv-v,ov=tv>0&&d<0;
-  return `<div class="card mac"><div class="ring">${ring(56,6,tv?v/tv:0,ov?'var(--bad)':MCOL[j],'var(--field)')}</div><b>${NM[j]}</b><small>${fmt(v)}${tv?' / '+fmt(tv):''} جم</small>${tv?`<small class="${ov?'ov':''}">${ov?'عديت بـ '+fmt(-d):'فاضل '+fmt(d)}</small>`:''}</div>`}).join('')}
+  return `<div class="card mac" data-ov="${j}" style="cursor:pointer"><div class="ring">${ring(56,6,tv?v/tv:0,ov?'var(--bad)':MCOL[j],'var(--field)')}</div><b>${NM[j]}</b><small>${fmt(v)}${tv?' / '+fmt(tv):''} جم</small>${tv?`<small class="${ov?'ov':''}">${ov?'عديت بـ '+fmt(-d):'فاضل '+fmt(d)}</small>`:''}</div>`}).join('')}
 function mealHead(i,kc){const a=kc;return `<span class="ic" style="background:${MBG[S.types[i]]}">${MICON[S.types[i]]}</span><span class="mt"><b>${MEALS[S.types[i]]}</b><span class="tag">${esc(S.labels[i]||'')}</span><small>${esc(S.desc[i]||'')||'&nbsp;'}</small></span>`}
 function day(){
  $('pickd').textContent=picking?'تم ✓':'+ اختار وجبات';
@@ -386,9 +385,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-un]');if(b
 rollDay();
 setInterval(()=>{if(rollDay())totals()},60000);
 /* per-user protein/carb override */
-$('ovb').onclick=()=>{$('ovp').value=S.ovr.p??'';$('ovc').value=S.ovr.c??'';$('ovdlg').showModal()};
-$('ovsave').onclick=()=>{const pv=$('ovp').value.trim(),cv=$('ovc').value.trim();S.ovr={p:pv===''?null:Math.max(0,+pv),c:cv===''?null:Math.max(0,+cv)};store();$('ovdlg').close();totals()};
-$('ovclr').onclick=()=>{S.ovr={p:null,c:null};store();$('ovdlg').close();totals()};
+/* per-user override for one macro (kcal, protein, carb or fat) */
+let ovj=0;
+function openOv(j){ovj=j;$('ovh').textContent='تعديل '+LBL[j]+' لكل يوم';$('ovv').value=(S.ovr&&S.ovr[j]!=null)?S.ovr[j]:'';$('ovdlg').showModal()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ov]');if(t)openOv(+t.dataset.ov)});
+$('ovsave').onclick=()=>{const v=$('ovv').value.trim();if(!Array.isArray(S.ovr))S.ovr=[null,null,null,null];S.ovr[ovj]=v===''?null:Math.max(0,+v);store();$('ovdlg').close();totals()};
+$('ovclr').onclick=()=>{if(!Array.isArray(S.ovr))S.ovr=[null,null,null,null];S.ovr[ovj]=null;store();$('ovdlg').close();totals()};
 $('ovx').onclick=()=>$('ovdlg').close();
 
 /* history: what the day should have been vs what was eaten */
