@@ -243,7 +243,8 @@ const fmt=n=>Math.round(n*10)/10;
 const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const todayStr=()=>dstr(new Date());
 const dayDiff=s=>{const [y,m,d]=s.split('-').map(Number);const a=new Date(y,m-1,d);const t=new Date();t.setHours(0,0,0,0);return Math.round((t-a)/86400000)};
-const fresh=()=>({next:1008,items:[['طماطم',18,.9,3.9,.2],['خيار',15,.7,3.6,.1],['خبز بلدي',275,9,56,1.2],['لحم بقري مطبوخ',250,26,0,15],['صدور فراخ مطبوخة',165,31,0,3.6],['أرز مطبوخ',130,2.7,28,.3],['بيض مسلوق',155,13,1.1,11]].map((a,i)=>({id:1001+i,n:a[0],v:a.slice(1),t:''})),meals:[{},{},{},{}]});
+const fresh=()=>({next:1008,items:[],meals:[]});
+const STARTER=['طماطم','خيار','خبز بلدي','لحم بقري مطبوخ','صدور فراخ مطبوخة','أرز مطبوخ','بيض مسلوق'];
 function fix(S){
  if(!S.cats){S.cats=['خضار','فاكهة','دهون صحية','كارب','بروتين','سناكس'];const D={'طماطم':'خضار','خيار':'خضار','خبز بلدي':'كارب','أرز مطبوخ':'كارب','لحم بقري مطبوخ':'بروتين','صدور فراخ مطبوخة':'بروتين','بيض مسلوق':'بروتين'};S.items.forEach(it=>{if(!it.g&&D[it.n])it.g=D[it.n]})}
  if(!S.types)S.types=[0,1,2,3];
@@ -287,24 +288,29 @@ const say=t=>$('sync').textContent=t;
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let ME=null,firstHere=false,cloudT,tT;
 const isAdmin=()=>!!(ME&&ME.admin);
+/* Old starter items live in the shared catalog now; drop the personal copies for non-admins. */
+function dropStarter(){if(isAdmin()||!S.items)return;const bad=S.items.filter(it=>it.id>=1001&&it.id<=1007&&STARTER.includes(it.n)).map(it=>String(it.id));if(!bad.length)return;S.items=S.items.filter(it=>!bad.includes(String(it.id)));S.meals.forEach(m=>bad.forEach(k=>delete m[k]));keep()}
 function pushCloud(){if(!ME||!window.Android)return;clearTimeout(cloudT);cloudT=setTimeout(()=>Android.save(JSON.stringify(S),S.at),700)}
 function shPayload(){return{next:SH.next,nd:SH.nd,nm:SH.nm,items:SH.items.map(({sh,...r})=>r),diets:SH.diets,meals:SH.meals}}
-function pushShared(){const j=JSON.stringify(shPayload());try{localStorage.setItem('dietShared',j)}catch(e){}if(window.Android)Android.saveShared(j)}
+let lastSh='';
+function pushShared(){const j=JSON.stringify(shPayload());lastSh=j;try{localStorage.setItem('dietShared',j)}catch(e){}if(window.Android)Android.saveShared(j)}
 /* Admin only: everything the admin has added goes to the shared catalog automatically. */
 function autoPublish(){let ch=false;
  const sync=(list,id,obj)=>{const j=list.findIndex(x=>x.id===id);const old=j>=0?JSON.stringify(list[j]):'';if(j>=0)list[j]=obj;else list.push(obj);if(old!==JSON.stringify(obj))ch=true};
- S.meals.forEach(m=>Object.keys(m).forEach(k=>{if(k==='pub')return;const it=S.items.find(x=>String(x.id)===k);if(!it)return;
-  const nid=SH.next++;SH.items.push({...it,id:nid,sh:1});S.items=S.items.filter(x=>x!==it);m[nid]=m[k];delete m[k];ch=true}));
+ if(S.items.length){S.items.forEach(it=>{const nid=SH.next++;SH.items.push({...it,id:nid,sh:1});S.meals.forEach(m=>{if(m[it.id]!==undefined){m[nid]=m[it.id];delete m[it.id]}})});S.items=[];ch=true}
  S.diets.forEach(d=>{if(!d.pub)d.pub='s'+(SH.nd++);sync(SH.diets,d.pub,{id:d.pub,name:d.name,desc:d.desc||'',weeks:d.weeks.map(w=>w.slice())})});
  S.meals.forEach((m,i)=>{const ids=Object.keys(m).filter(k=>k!=='pub');
   if(!ids.length||ids.some(k=>!SH.items.some(x=>String(x.id)===k)))return;
   if(!m.pub)m.pub='m'+(SH.nm++);const w={};ids.forEach(k=>w[k]=m[k]);
   sync(SH.meals,m.pub,{id:m.pub,type:S.types[i],label:S.labels[i]||'',desc:S.desc[i]||'',m:w})});
- if(ch)pushShared();
+ if(ch){pushShared();keep()}
 }
 function removeMeal(i){const pid=S.meals[i].pub;if(pid){SH.meals=SH.meals.filter(x=>x.id!==pid);pushShared()}
  S.meals.splice(i,1);S.types.splice(i,1);S.day=S.day.filter(x=>x!==S.mid[i]);S.mid.splice(i,1);S.labels.splice(i,1);S.names.splice(i,1);S.desc.splice(i,1);ex.clear();gone=open=-1;store()}
 const store=()=>{S.at=Date.now();if(isAdmin())autoPublish();keep();if(ME&&window.Android){pushCloud();say('بيتسيف على حسابك…')}else say('محفوظ على الموبايل ✓')};
+let pendDraw=false;
+function softDraw(){if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){pendDraw=true;return}draw()}
+document.addEventListener('focusout',()=>{setTimeout(()=>{if(pendDraw&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){pendDraw=false;draw()}},150)});
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),3500)}
 window.onSaved=at=>{if(at===S.at){say('محفوظ في حسابك ✓');toast(isAdmin()?'✓ الأدمن: البيانات الجديدة اتسيفت على جوجل':'✓ بياناتك اتسيفت على حسابك')}};
 window.onSharedSaved=()=>toast('✓ الأدمن: التغيير اتسيف للكل');
@@ -328,16 +334,16 @@ function relocal(){try{const x=JSON.parse(localStorage.getItem(KEY));S=fix(x&&x.
 window.onAuth=u=>{ME=u;
  if(u){const k='diet:'+u.uid;if(KEY!==k){firstHere=!localStorage.getItem(k);KEY=k;if(!firstHere)relocal()}}
  else if(KEY!=='diet'){KEY='diet';relocal()}
- localStorage.setItem('dietKey',KEY);keep();
+ dropStarter();localStorage.setItem('dietKey',KEY);keep();
  showLogin(!u&&!guest);
  $('lmsg').textContent='';acct();draw();say(u?'بيجيب بياناتك…':'محفوظ على الموبايل ✓')};
 window.onAuthError=m=>{$('lmsg').textContent=m;say(m);toast(m)};
 window.onRemote=(json,at,pending,cache)=>{if(!ME)return;
  if(json===null){if(cache)return;firstHere=false;S.at=S.at||Date.now();keep();pushCloud();return}
- if(firstHere||at>(S.at||0)){try{S=fix(JSON.parse(json));firstHere=false;keep();open=-1;ex.clear();dx.clear();dOpen=null;if(isAdmin())autoPublish();draw()}catch(e){}}
+ if(firstHere||at>(S.at||0)){try{S=fix(JSON.parse(json));dropStarter();firstHere=false;keep();open=-1;ex.clear();dx.clear();dOpen=null;if(isAdmin())autoPublish();softDraw()}catch(e){}}
  else if(at<(S.at||0)){pushCloud();return}
  say(pending?'محفوظ على الموبايل، هيترفع لما النت يرجع':'محفوظ في حسابك ✓')};
-window.onShared=json=>{let y;try{y=JSON.parse(json)}catch(e){}if(!y)return;normSH(y);try{localStorage.setItem('dietShared',JSON.stringify(shPayload()))}catch(e){}draw()};
+window.onShared=json=>{if(json===lastSh)return;let y;try{y=JSON.parse(json)}catch(e){}if(!y)return;normSH(y);try{localStorage.setItem('dietShared',JSON.stringify(shPayload()))}catch(e){}softDraw()};
 window.onUpdate=(url,notes)=>{$('umsg').textContent='فيه نسخة جديدة'+(notes&&notes!=='null'?': '+notes:'');$('upd').dataset.url=url;$('update').hidden=false};
 $('upd').onclick=()=>{if(window.Android)Android.openUrl($('upd').dataset.url)};
 
@@ -423,6 +429,7 @@ document.addEventListener('click',e=>{const so=e.target.closest('[data-shopen]')
  if(d.unm!==undefined){if(!isAdmin())return;if(armSh!==d.unm){armSh=d.unm;draw();return}SH.meals=SH.meals.filter(x=>x.id!==d.unm);armSh=null;for(let i=S.meals.length-1;i>=0;i--)if(S.meals[i].pub===d.unm)S.meals.splice(i,1);SH.meals=SH.meals.filter(x=>x.id!==d.unm);armSh=null;store();pushShared();draw();toast('اتشالت من العام');return}
  if(d.pubm!==undefined)publishMeal(+d.pubm)});
 function draw(){
+ if(isAdmin())autoPublish();
  $('mlist').innerHTML=sharedMealsHTML()+order().map(i=>{const m=S.meals[i];
   const lst=group(IT().filter(it=>open===i||m[it.id]!==undefined),it=>{const on=m[it.id]!==undefined;
    return `<div class="ing">${open===i?`<input type="checkbox" data-m="${i}" data-pick="${it.id}" ${on?'checked':''}>`:''}<span>${esc(it.n)}${on?`<small id="d${i}-${it.id}"></small>`:''}</span>${on?`<input class="in w" type="number" min="0" inputmode="decimal" aria-label="الوزن" value="${m[it.id]}" data-m="${i}" data-g="${it.id}"><small>جم</small>`:''}</div>`});
