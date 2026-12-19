@@ -59,7 +59,7 @@ label.f{display:grid;gap:4px;font-size:.85rem;color:var(--dim)}
 .mrow::-webkit-details-marker{display:none}
 .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:1.4rem;flex:none}
 .mt{flex:1;min-width:0}.mt b{font-size:1rem;margin-inline-end:6px}
-.mt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt small{white-space:normal}
 .kc{font-weight:800;font-size:1rem;white-space:nowrap}.kc small{display:inline;font-weight:400}
 .body{padding:0 14px 14px;display:grid;gap:10px}
 .ing{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line);gap:10px}
@@ -142,6 +142,7 @@ dialog h2{font-size:1.2rem;font-weight:800;margin-bottom:4px}
 <!-- ================= DAY ================= -->
 <div id="pd">
  <button class="pill" id="dpill"></button>
+ <div style="display:flex;gap:16px;justify-content:center;margin:-2px 0 8px"><button class="link" id="ovb">✏️ بروتين وكارب</button><button class="link" id="hsb">📅 السجل (30 يوم)</button></div>
  <div class="card hero" id="hero"></div>
  <div class="macs" id="macs"></div>
  <div class="sec"><h3>وجبات اليوم</h3><button class="link" id="pickd"></button></div>
@@ -183,6 +184,10 @@ dialog h2{font-size:1.2rem;font-weight:800;margin-bottom:4px}
 <!-- ================= SHEETS ================= -->
 <dialog id="accdlg"><div class="grab"></div><div id="accb"></div><div style="height:10px"></div><button class="btn wide" id="accx">إغلاق</button></dialog>
 
+<dialog id="ovdlg"><div class="grab"></div><h2>بروتين وكارب كل يوم</h2><small>التعديل ده بيتطبق على كل الأيام لحد ما تغيره، وبيظهر في صفحة اليوم بس، مش في صفحة الدايت.</small>
+ <div class="form"><label class="f">بروتين (جم)<input class="in" type="number" min="0" inputmode="decimal" id="ovp"></label><label class="f">كارب (جم)<input class="in" type="number" min="0" inputmode="decimal" id="ovc"></label></div>
+ <div class="acts" style="margin-top:12px"><button class="btn main" id="ovsave">حفظ</button><button class="btn" id="ovclr">رجّع للدايت</button><button class="btn" id="ovx">إغلاق</button></div></dialog>
+<dialog id="hsdlg"><div class="grab"></div><h2>السجل (آخر 30 يوم)</h2><small>كل يوم: المفروض تاخد كام، وأكلت كام، والفرق.</small><div id="hslist" style="margin-top:10px"></div><div class="acts" style="margin-top:12px"><button class="btn" id="hsx">إغلاق</button></div></dialog>
 <dialog id="tgdlg"><div class="grab"></div><h2>هدف اليوم</h2><small>اختار الدايت وحدد إنت فين فيه، أو اكتب هدفك بإيدك.</small>
  <div class="form" style="margin-top:12px">
   <label class="f w2">الدايت<select class="in" id="dsel"></select></label>
@@ -246,6 +251,8 @@ const dayDiff=s=>{const [y,m,d]=s.split('-').map(Number);const a=new Date(y,m-1,
 const fresh=()=>({next:1008,items:[],meals:[]});
 const STARTER=['طماطم','خيار','خبز بلدي','لحم بقري مطبوخ','صدور فراخ مطبوخة','أرز مطبوخ','بيض مسلوق'];
 function fix(S){
+ if(!S.ovr)S.ovr={p:null,c:null};
+ if(!S.hist)S.hist={};
  if(!S.cats){S.cats=['خضار','فاكهة','دهون صحية','كارب','بروتين','سناكس'];const D={'طماطم':'خضار','خيار':'خضار','خبز بلدي':'كارب','أرز مطبوخ':'كارب','لحم بقري مطبوخ':'بروتين','صدور فراخ مطبوخة':'بروتين','بيض مسلوق':'بروتين'};S.items.forEach(it=>{if(!it.g&&D[it.n])it.g=D[it.n]})}
  if(!S.types)S.types=[0,1,2,3];
  if(!S.mid){S.mid=S.meals.map((_,i)=>i+1);S.nm=S.meals.length+1}
@@ -267,7 +274,8 @@ const isShDiet=d=>String(d.id).startsWith('s');
 let armSh=null,shOpen=null;
 const IT=()=>S.items.concat(SH.items);
 const cat=it=>S.cats.includes(it.g)?it.g:'أخرى';
-const group=(arr,fn,all)=>[...S.cats,'أخرى'].map(c=>{const x=arr.filter(it=>cat(it)===c);return x.length||(all&&c!=='أخرى')?`<div class="gh">${esc(c)}</div>`+x.map(fn).join(''):''}).join('');
+let collapsedCat=new Set();
+const group=(arr,fn,all,col)=>[...S.cats,'أخرى'].map(c=>{const x=arr.filter(it=>cat(it)===c);const shut=col&&collapsedCat.has(c);return x.length||(all&&c!=='أخرى')?`<div class="gh"${col?` data-cat="${esc(c)}" style="cursor:pointer"`:''}>${col?(shut?'◂ ':'▾ '):''}${esc(c)} <small>(${x.length})</small></div>`+(shut?'':x.map(fn).join('')):''}).join('');
 const order=()=>[...S.meals.keys()].sort((a,b)=>S.types[a]-S.types[b]);
 const dx=new Set(),ex=new Set();
 let picking=false,open=-1,edit=0,gone=-1,cur=0,armed2=false,filt='',sure=false,dOpen=null,dDel=false,dEdit=0,wEdit=null,guest=false;
@@ -279,9 +287,10 @@ const ring=(size,w,pct,col,track)=>{const r=(size-w)/2,c=2*Math.PI*r;return `<sv
 /* ---------- diet position & target ---------- */
 function dietPos(){if(!S.act)return null;const d=findDiet(S.act.id);if(!d||!d.weeks.length)return null;
  const days=Math.max(0,dayDiff(S.act.start)),n=d.weeks.length;return{d,days,w:Math.min(Math.floor(days/7),n-1),dw:days%7,ended:days>=n*7}}
+function applyOvr(t){t=[...(t||[0,0,0,0])];if(S.ovr&&S.ovr.p!=null)t[1]=S.ovr.p;if(S.ovr&&S.ovr.c!=null)t[2]=S.ovr.c;return t}
 function target(){const p=dietPos();
- if(p)return{t:p.d.weeks[p.w],label:p.ended?`${p.d.name} · الدايت خلص`:`${p.d.name} · الأسبوع ${p.w+1} من ${p.d.weeks.length} · اليوم ${p.dw+1}`};
- return{t:S.target,label:'هدف يدوي'}}
+ if(p)return{t:applyOvr(p.d.weeks[p.w]),label:p.ended?`${p.d.name} · الدايت خلص`:`${p.d.name} · الأسبوع ${p.w+1} من ${p.d.weeks.length} · اليوم ${p.dw+1}`};
+ return{t:applyOvr(S.target),label:'هدف يدوي'}}
 
 /* ---------- saving ---------- */
 const say=t=>$('sync').textContent=t;
@@ -307,7 +316,8 @@ function autoPublish(){let ch=false;
 }
 function removeMeal(i){const pid=S.meals[i].pub;if(pid){SH.meals=SH.meals.filter(x=>x.id!==pid);pushShared()}
  S.meals.splice(i,1);S.types.splice(i,1);S.day=S.day.filter(x=>x!==S.mid[i]);S.mid.splice(i,1);S.labels.splice(i,1);S.names.splice(i,1);S.desc.splice(i,1);ex.clear();gone=open=-1;store()}
-const store=()=>{S.at=Date.now();if(isAdmin())autoPublish();keep();if(ME&&window.Android){pushCloud();say('بيتسيف على حسابك…')}else say('محفوظ على الموبايل ✓')};
+const tk=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const store=()=>{S.at=Date.now();if(isAdmin())autoPublish();if(!S.hist)S.hist={};if(S.day.length||S.hist[tk()]){S.hist[tk()]=dayTotal()}const cut=tk(new Date(Date.now()-60*864e5));Object.keys(S.hist).forEach(k=>{if(k<cut)delete S.hist[k]});keep();if(ME&&window.Android){pushCloud();say('بيتسيف على حسابك…')}else say('محفوظ على الموبايل ✓')};
 let pendDraw=false;
 function softDraw(){if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){pendDraw=true;return}draw()}
 document.addEventListener('focusout',()=>{setTimeout(()=>{if(pendDraw&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){pendDraw=false;draw()}},150)});
@@ -369,6 +379,28 @@ document.addEventListener('change',e=>{const id=+e.target.dataset.day;if(id){S.d
 $('clr').onclick=()=>{if(!sure){sure=true;$('clr').textContent='اضغط تاني للتأكيد';return}sure=false;$('clr').textContent='مسح كل وجبات اليوم';S.day=[];store();totals()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-un]');if(b){const id=+b.dataset.un;S.day=S.day.filter(x=>x!==id);store();totals()}});
 
+/* per-user protein/carb override */
+$('ovb').onclick=()=>{$('ovp').value=S.ovr.p??'';$('ovc').value=S.ovr.c??'';$('ovdlg').showModal()};
+$('ovsave').onclick=()=>{const pv=$('ovp').value.trim(),cv=$('ovc').value.trim();S.ovr={p:pv===''?null:Math.max(0,+pv),c:cv===''?null:Math.max(0,+cv)};store();$('ovdlg').close();totals()};
+$('ovclr').onclick=()=>{S.ovr={p:null,c:null};store();$('ovdlg').close();totals()};
+$('ovx').onclick=()=>$('ovdlg').close();
+
+/* history: what the day should have been vs what was eaten */
+const dd=(a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5);
+function histTarget(key){const d=S.act&&findDiet(S.act.id);
+ if(d&&d.weeks&&d.weeks.length){const days=dd(S.act.start,key);
+  if(days>=0&&days<d.weeks.length*7)return{t:applyOvr(d.weeks[Math.floor(days/7)]),label:`${d.name} · الأسبوع ${Math.floor(days/7)+1} · اليوم ${days%7+1}`}
+  if(days>=0)return{t:applyOvr(S.target),label:`${d.name} · الدايت خلص`}}
+ return{t:applyOvr(S.target),label:'هدف يدوي'}}
+function histHTML(){const today=tk();let h='';
+ for(let i=0;i<30;i++){const k=tk(new Date(Date.now()-i*864e5));const a=k===today?dayTotal():S.hist[k];if(!a)continue;
+  const tg=histTarget(k);
+  h+=`<div class="card" style="margin-bottom:8px"><div class="row"><b>${new Date(k+'T12:00:00').toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'short'})}</b><small class="tag">${esc(tg.label)}</small></div>`+
+   [0,1,2,3].map(j=>{const tv=tg.t[j]||0,d=a[j]-tv;return `<div class="row" style="margin-top:4px"><small>${NM[j]}</small><small>أكلت ${fmt(a[j])} / المفروض ${fmt(tv)} · <b style="color:${d>0?'var(--bad)':'var(--g)'}">${tv?(d>0?'+':'')+fmt(d):'—'}</b> ${UN[j]}</small></div>`}).join('')+'</div>'}
+ return h||'<small>مفيش تسجيلات لسه.</small>'}
+$('hsb').onclick=()=>{$('hslist').innerHTML=histHTML();$('hsdlg').showModal()};
+$('hsx').onclick=()=>$('hsdlg').close();
+
 /* target sheet */
 function tgx(){const v=$('dsel').value,p=dietPos();
  if(v){const d=findDiet(v);const same=p&&String(p.d.id)===String(d.id);const w=same?p.w+1:1,dd=same?p.dw+1:1;
@@ -423,7 +455,8 @@ function publishMeal(i){if(!isAdmin())return;const m=S.meals[i];const ids=Object
  m.pub=id;store();pushShared();draw();toast('الوجبة اتنشرت للكل ✓')}
 function copyMeal(sm){S.meals.push({...sm.m});S.types.push(sm.type);S.mid.push(S.nm++);S.labels.push(sm.label||'');S.desc.push(sm.desc||'');S.names.push('');
  const n=S.meals.length-1;S.meals[n].pub=sm.id;open=n;gone=-1;store();draw();toast('اتضافت لوجباتك ✓');$('ms'+n).scrollIntoView({block:'center'})}
-document.addEventListener('click',e=>{const so=e.target.closest('[data-shopen]');if(so){shOpen=shOpen===so.dataset.shopen?null:so.dataset.shopen;draw();return}
+document.addEventListener('click',e=>{const gc=e.target.closest('.gh[data-cat]');if(gc){const c=gc.dataset.cat;collapsedCat.has(c)?collapsedCat.delete(c):collapsedCat.add(c);draw();return}
+ const so=e.target.closest('[data-shopen]');if(so){shOpen=shOpen===so.dataset.shopen?null:so.dataset.shopen;draw();return}
  const a=e.target.closest('[data-cpm],[data-unm],[data-pubm]');if(!a)return;const d=a.dataset;
  if(d.cpm!==undefined){const sm=SH.meals.find(x=>x.id===d.cpm);if(sm)copyMeal(sm);return}
  if(d.unm!==undefined){if(!isAdmin())return;if(armSh!==d.unm){armSh=d.unm;draw();return}SH.meals=SH.meals.filter(x=>x.id!==d.unm);armSh=null;for(let i=S.meals.length-1;i>=0;i--)if(S.meals[i].pub===d.unm)S.meals.splice(i,1);SH.meals=SH.meals.filter(x=>x.id!==d.unm);armSh=null;store();pushShared();draw();toast('اتشالت من العام');return}
@@ -449,7 +482,7 @@ function list(){
  const q=$('q').value.trim();
  $('chips').innerHTML=['',...S.cats,...(IT().some(it=>cat(it)==='أخرى')?['أخرى']:[])].map(c=>`<button data-chip="${esc(c)}" class="${filt===c?'on':''}">${esc(c||'الكل')}</button>`).join('');
  const shown=IT().filter(it=>(!filt||cat(it)===filt)&&it.n.includes(q)).sort(sortCmp);
- $('ilist').innerHTML=group(shown,it=>`<div class="card item" data-card="${it.id}"><div class="nm"><b>${esc(it.n)}</b>${it.sh?'<span class="tag">عام</span>':''}<small>لكل 100 جم${it.t?' · '+esc(it.t):''}</small></div><div class="vals">${NM.map((l,i)=>`<div><b>${it.v[i]}</b><small><span class="dot" style="background:${MCOL[i]}"></span>${l}</small></div>`).join('')}</div></div>`)||`<div class="card empty"><div>🥕</div>مفيش أصناف هنا. دوس "+ صنف".</div>`}
+ $('ilist').innerHTML=group(shown,it=>`<div class="card item" data-card="${it.id}"><div class="nm"><b>${esc(it.n)}</b>${it.sh?'<span class="tag">عام</span>':''}<small>لكل 100 جم${it.t?' · '+esc(it.t):''}</small></div><div class="vals">${NM.map((l,i)=>`<div><b>${it.v[i]}</b><small><span class="dot" style="background:${MCOL[i]}"></span>${l}</small></div>`).join('')}</div></div>`,false,true)||`<div class="card empty"><div>🥕</div>مفيش أصناف هنا. دوس "+ صنف".</div>`}
 $('q').oninput=list;
 function reset(){edit=0;['n','c','p','k','f','t'].forEach(k=>$(k).value='');$('save').textContent='إضافة الصنف';$('sh').checked=false}
 $('save').onclick=()=>{const n=$('n').value.trim();if(!n){$('msg').textContent='اكتب اسم الصنف الأول.';return}
