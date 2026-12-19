@@ -317,7 +317,11 @@ function autoPublish(){let ch=false;
 function removeMeal(i){const pid=S.meals[i].pub;if(pid){SH.meals=SH.meals.filter(x=>x.id!==pid);pushShared()}
  S.meals.splice(i,1);S.types.splice(i,1);S.day=S.day.filter(x=>x!==S.mid[i]);S.mid.splice(i,1);S.labels.splice(i,1);S.names.splice(i,1);S.desc.splice(i,1);ex.clear();gone=open=-1;store()}
 const tk=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const store=()=>{S.at=Date.now();if(isAdmin())autoPublish();if(!S.hist)S.hist={};if(S.day.length||S.hist[tk()]){S.hist[tk()]=dayTotal()}const cut=tk(new Date(Date.now()-60*864e5));Object.keys(S.hist).forEach(k=>{if(k<cut)delete S.hist[k]});keep();if(ME&&window.Android){pushCloud();say('بيتسيف على حسابك…')}else say('محفوظ على الموبايل ✓')};
+/* the day starts at 5 AM: before 5 it still counts as yesterday */
+const lk=(d=new Date())=>tk(new Date(d.getTime()-5*3600e3));
+/* at 5 AM the day's meals are saved to history and cleared; returns true if it cleared */
+function rollDay(){const k=lk();if(!S.dayKey){S.dayKey=k;return false}if(S.dayKey===k)return false;if(S.day.length)S.hist[S.dayKey]=dayTotal();S.day=[];S.dayKey=k;keep();return true}
+const store=()=>{S.at=Date.now();if(isAdmin())autoPublish();if(!S.hist)S.hist={};rollDay();if(S.day.length||S.hist[lk()]){S.hist[lk()]=dayTotal()}const cut=tk(new Date(Date.now()-60*864e5));Object.keys(S.hist).forEach(k=>{if(k<cut)delete S.hist[k]});keep();if(ME&&window.Android){pushCloud();say('بيتسيف على حسابك…')}else say('محفوظ على الموبايل ✓')};
 let pendDraw=false;
 function softDraw(){if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){pendDraw=true;return}draw()}
 document.addEventListener('focusout',()=>{setTimeout(()=>{if(pendDraw&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){pendDraw=false;draw()}},150)});
@@ -379,6 +383,8 @@ document.addEventListener('change',e=>{const id=+e.target.dataset.day;if(id){S.d
 $('clr').onclick=()=>{if(!sure){sure=true;$('clr').textContent='اضغط تاني للتأكيد';return}sure=false;$('clr').textContent='مسح كل وجبات اليوم';S.day=[];store();totals()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-un]');if(b){const id=+b.dataset.un;S.day=S.day.filter(x=>x!==id);store();totals()}});
 
+rollDay();
+setInterval(()=>{if(rollDay())totals()},60000);
 /* per-user protein/carb override */
 $('ovb').onclick=()=>{$('ovp').value=S.ovr.p??'';$('ovc').value=S.ovr.c??'';$('ovdlg').showModal()};
 $('ovsave').onclick=()=>{const pv=$('ovp').value.trim(),cv=$('ovc').value.trim();S.ovr={p:pv===''?null:Math.max(0,+pv),c:cv===''?null:Math.max(0,+cv)};store();$('ovdlg').close();totals()};
@@ -392,8 +398,8 @@ function histTarget(key){const d=S.act&&findDiet(S.act.id);
   if(days>=0&&days<d.weeks.length*7)return{t:applyOvr(d.weeks[Math.floor(days/7)]),label:`${d.name} · الأسبوع ${Math.floor(days/7)+1} · اليوم ${days%7+1}`}
   if(days>=0)return{t:applyOvr(S.target),label:`${d.name} · الدايت خلص`}}
  return{t:applyOvr(S.target),label:'هدف يدوي'}}
-function histHTML(){const today=tk();let h='';
- for(let i=0;i<30;i++){const k=tk(new Date(Date.now()-i*864e5));const a=k===today?dayTotal():S.hist[k];if(!a)continue;
+function histHTML(){const today=lk();let h='';
+ for(let i=0;i<30;i++){const k=lk(new Date(Date.now()-i*864e5));const a=k===today?dayTotal():S.hist[k];if(!a)continue;
   const tg=histTarget(k);
   h+=`<div class="card" style="margin-bottom:8px"><div class="row"><b>${new Date(k+'T12:00:00').toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'short'})}</b><small class="tag">${esc(tg.label)}</small></div>`+
    [0,1,2,3].map(j=>{const tv=tg.t[j]||0,d=a[j]-tv;return `<div class="row" style="margin-top:4px"><small>${NM[j]}</small><small>أكلت ${fmt(a[j])} / المفروض ${fmt(tv)} · <b style="color:${d>0?'var(--bad)':'var(--g)'}">${tv?(d>0?'+':'')+fmt(d):'—'}</b> ${UN[j]}</small></div>`}).join('')+'</div>'}
