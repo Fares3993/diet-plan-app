@@ -117,6 +117,18 @@ dialog h2{font-size:1.2rem;font-weight:800;margin-bottom:4px}
 #toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;opacity:0;transition:.3s;z-index:70;max-width:88vw;text-align:center;pointer-events:none;font-weight:600;font-size:.9rem}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 #sync{margin-top:2px}
+.hday{background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.hday summary{list-style:none;cursor:pointer}
+.hday summary::-webkit-details-marker{display:none}
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.hd small{color:var(--dim)}
+.hchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.hchip{font-size:.72rem;background:var(--soft);color:var(--gd);border-radius:10px;padding:2px 9px;font-weight:600}
+.hchip.bad,.hrow b.bad{color:var(--bad)}
+.hbody{margin-top:10px;padding-top:8px;border-top:1px solid var(--field)}
+.hrow{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:.9rem;flex-wrap:wrap}
+.hrow span:first-child{font-weight:700}
+#hslist{max-height:58vh;overflow:auto;margin-top:10px}
 </style></head><body><main>
 
 <div id="login" class="overlay" hidden>
@@ -144,7 +156,8 @@ dialog h2{font-size:1.2rem;font-weight:800;margin-bottom:4px}
  <button class="pill" id="dpill"></button>
  <div class="card hero" id="hero"></div>
  <div class="macs" id="macs"></div>
- <div class="sec"><h3>وجبات اليوم</h3><span><button class="link" id="hsb">📅 السجل</button> <button class="link" id="pickd"></button></span></div>
+ <button class="btn wide" id="hsb" style="margin:4px 0 12px">📅 سجل الأيام السابقة</button>
+ <div class="sec"><h3>وجبات اليوم</h3><button class="link" id="pickd"></button></div>
  <div id="dlist"></div>
  <button class="btn wide" id="clr" style="margin-top:4px;color:var(--dim)">مسح كل وجبات اليوم</button>
 </div>
@@ -186,7 +199,7 @@ dialog h2{font-size:1.2rem;font-weight:800;margin-bottom:4px}
 <dialog id="ovdlg"><div class="grab"></div><h2 id="ovh"></h2><small>التعديل ده بيتطبق على كل الأيام لحد ما تغيره، وبيظهر في صفحة اليوم بس، مش في الدايت.</small>
  <div class="form"><label class="f">الهدف لكل يوم<input class="in" type="number" min="0" inputmode="decimal" id="ovv"></label></div>
  <div class="acts" style="margin-top:12px"><button class="btn main" id="ovsave">حفظ</button><button class="btn" id="ovclr">رجّع للدايت</button><button class="btn" id="ovx">إغلاق</button></div></dialog>
-<dialog id="hsdlg"><div class="grab"></div><h2>السجل (آخر 30 يوم)</h2><small>كل يوم: المفروض تاخد كام، وأكلت كام، والفرق.</small><div id="hslist" style="margin-top:10px"></div><div class="acts" style="margin-top:12px"><button class="btn" id="hsx">إغلاق</button></div></dialog>
+<dialog id="hsdlg"><div class="grab"></div><h2>السجل (آخر 30 يوم)</h2><small>اضغط على أي يوم عشان تشوف التفاصيل.</small><div id="hslist" style="margin-top:10px"></div><div class="acts" style="margin-top:12px"><button class="btn" id="hsx">إغلاق</button></div></dialog>
 <dialog id="tgdlg"><div class="grab"></div><h2>هدف اليوم</h2><small>اختار الدايت وحدد إنت فين فيه، أو اكتب هدفك بإيدك.</small>
  <div class="form" style="margin-top:12px">
   <label class="f w2">الدايت<select class="in" id="dsel"></select></label>
@@ -373,7 +386,7 @@ function day(){
  $('pickd').textContent=picking?'تم ✓':'+ اختار وجبات';
  $('dlist').innerHTML=order().filter(i=>picking||S.day.includes(S.mid[i])).map(i=>{const m=S.meals[i],a=sum(m),id=S.mid[i];
   const kc=`<span class="kc">${Math.round(a[0])} <small>سعر</small></span>`;
-  const parts=`<small>${line(a)}</small>`+(IT().filter(it=>m[it.id]!==undefined).map(it=>`<div class="ing"><span>${esc(it.n)}<small>${Math.round(sum({[it.id]:m[it.id]})[0])} سعر</small></span><b>${m[it.id]} جم</b></div>`).join('')||'<small>الوجبة دي لسه فاضية.</small>');
+  const parts=`<small>${line(a)}</small>`+(IT().filter(it=>m[it.id]!==undefined).map(it=>`<div class="ing"><span>${esc(it.n)}<small>${Math.round(sum({[it.id]:m[it.id]})[0])} سعر · ${line(sum({[it.id]:m[it.id]}))}</small></span><b>${m[it.id]} جم</b></div>`).join('')||'<small>الوجبة دي لسه فاضية.</small>');
   if(picking)return `<div class="card meal"><label class="mrow"><input type="checkbox" data-day="${id}" ${S.day.includes(id)?'checked':''}>${mealHead(i)}${kc}</label><details data-d="${id}" ${dx.has(id)?'open':''}><summary class="body" style="padding-top:0"><small class="link">المكونات <span class="chev">▾</span></small></summary><div class="body">${parts}</div></details></div>`;
   return `<div class="card meal"><details data-d="${id}" ${dx.has(id)?'open':''}><summary class="mrow">${mealHead(i)}${kc}</summary><div class="body">${parts}<button class="btn" data-un="${id}">شيل من اليوم</button></div></details></div>`}).join('')
   ||`<div class="card empty"><div>🍽️</div>لسه مفيش وجبات النهارده.<br><button class="link" onclick="$('pickd').click()">اختار وجبات اليوم</button></div>`}
@@ -403,8 +416,11 @@ function histTarget(key){const d=S.act&&findDiet(S.act.id);
 function histHTML(){const today=lk();let h='';
  for(let i=0;i<30;i++){const k=lk(new Date(Date.now()-i*864e5));const a=k===today?dayTotal():S.hist[k];if(!a)continue;
   const tg=histTarget(k);
-  h+=`<div class="card" style="margin-bottom:8px"><div class="row"><b>${new Date(k+'T12:00:00').toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'short'})}</b><small class="tag">${esc(tg.label)}</small></div>`+
-   [0,1,2,3].map(j=>{const tv=tg.t[j]||0,d=a[j]-tv;return `<div class="row" style="margin-top:4px"><small>${NM[j]}</small><small>أكلت ${fmt(a[j])} / المفروض ${fmt(tv)} · <b style="color:${d>0?'var(--bad)':'var(--g)'}">${tv?(d>0?'+':'')+fmt(d):'—'}</b> ${UN[j]}</small></div>`}).join('')+'</div>'}
+  const dt=new Date(k+'T12:00:00').toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'short'});
+  const rows=[0,1,2,3].map(j=>{const tv=tg.t[j]||0,d=a[j]-tv,bad=tv>0&&(j===1?d<0:d>0);return {j,tv,d,bad}});
+  const txt=r=>r.tv?(r.d>0?'+':'')+fmt(r.d):'—';
+  h+=`<details class="hday"><summary><div class="hd"><b>${dt}</b><small>${esc(tg.label)}</small></div><div class="hchips">${rows.map(r=>`<span class="hchip${r.bad?' bad':''}">${NM[r.j]} ${txt(r)}</span>`).join('')}</div></summary>`+
+   `<div class="hbody">${rows.map(r=>`<div class="hrow"><span>${NM[r.j]}</span><span>أكلت ${fmt(a[r.j])} · المفروض ${fmt(r.tv)} · <b class="${r.bad?'bad':''}">${txt(r)}</b> ${UN[r.j]}</span></div>`).join('')}</div></details>`}
  return h||'<small>مفيش تسجيلات لسه.</small>'}
 $('hsb').onclick=()=>{$('hslist').innerHTML=histHTML();$('hsdlg').showModal()};
 $('hsx').onclick=()=>$('hsdlg').close();
