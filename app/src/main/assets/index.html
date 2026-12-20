@@ -125,10 +125,45 @@ dialog h2{font-size:1.2rem;font-weight:800;margin-bottom:4px}
 .hchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .hchip{font-size:.72rem;background:var(--soft);color:var(--gd);border-radius:10px;padding:2px 9px;font-weight:600}
 .hchip.bad,.hrow b.bad{color:var(--bad)}
+.hrow b{color:var(--gd)}
 .hbody{margin-top:10px;padding-top:8px;border-top:1px solid var(--field)}
 .hrow{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:.9rem;flex-wrap:wrap}
 .hrow span:first-child{font-weight:700}
 #hslist{max-height:58vh;overflow:auto;margin-top:10px}
+.pbtns{display:flex;gap:8px}.pbtns .btn{padding:9px 12px;font-size:.88rem}
+#cwdlg[open]{display:flex;flex-direction:column;max-height:94vh}
+.cwsteps{display:flex;gap:6px;margin:12px 0 10px}
+.cwsteps span{flex:1;text-align:center;font-size:.72rem;font-weight:700;color:var(--dim);padding-top:7px;border-top:4px solid var(--line);border-radius:2px}
+.cwsteps span.done{color:var(--gd);border-color:var(--g)}.cwsteps span.on{color:var(--ink);border-color:var(--g)}
+.cwbody{overflow:auto;flex:1;min-height:0;padding:2px 1px}
+.cwseg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.cwseg button{padding:12px;border-radius:14px;background:var(--field);font-weight:700;border:2px solid transparent}
+.cwseg button.on{border-color:var(--g);background:var(--soft);color:var(--gd)}
+.cwbox{background:var(--field);border-radius:16px;padding:12px;margin-top:12px}
+.cwbox>b{display:block}.cwbox>small{display:block;color:var(--dim);margin:2px 0 10px;line-height:1.5}.cwbox .in{background:var(--card)}
+.cwopt{display:block;width:100%;text-align:start;background:var(--field);border:2px solid transparent;border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.cwopt.on{border-color:var(--g);background:var(--soft)}
+.cwopt b{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cwopt small{display:block;color:var(--dim);margin-top:3px;line-height:1.5}.cwopt .mx{color:var(--gd);font-weight:700;margin-top:6px}
+.cwrec{font-size:.7rem;background:var(--g);color:var(--on);border-radius:10px;padding:2px 8px;white-space:nowrap}
+.cwtog{display:flex;gap:10px;align-items:flex-start;background:var(--field);border-radius:16px;padding:12px 14px;margin-top:6px}
+.cwtog input{width:20px;height:20px;margin-top:2px;accent-color:var(--g);flex:none}.cwtog small{display:block;color:var(--dim)}
+.cwgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.cwst{background:var(--field);border-radius:14px;padding:10px 12px}
+.cwst small{display:block;color:var(--dim);font-size:.75rem}.cwst b{font-size:1.12rem;display:block}.cwst i{font-style:normal;font-size:.72rem;color:var(--dim)}
+.cwdur{display:flex;align-items:center;justify-content:center;gap:18px;margin:4px 0 8px}
+.cwdur button{width:46px;height:46px;border-radius:50%;background:var(--field);font-size:1.4rem;font-weight:800}.cwdur button:disabled{opacity:.35}
+.cwdur b{font-size:1.5rem;min-width:110px;text-align:center}
+.cwsug{display:block;margin:0 auto 6px;font-size:.8rem;color:var(--gd);background:var(--soft);border-radius:12px;padding:5px 12px;font-weight:700}
+.cwbar{height:12px;background:var(--card);border-radius:8px;overflow:hidden;margin:6px 0 4px}.cwbar i{display:block;height:100%;background:var(--g);border-radius:8px}
+.cwnote{font-size:.8rem;color:var(--dim);line-height:1.6;margin-top:8px}
+.cwplan{background:var(--card);border-radius:14px;padding:10px 12px;font-size:.85rem;line-height:1.7;display:grid;gap:4px;margin-top:4px}
+.cwcyc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cwcyc span{background:var(--card);border-radius:12px;padding:8px;text-align:center}.cwcyc small{display:block;color:var(--dim);font-size:.75rem}.cwcyc b{font-size:1.05rem}
+.wk .wl{font-weight:600;color:var(--dim);font-size:.85rem}
+.cwwarn{background:var(--badsoft);color:var(--bad);border-radius:12px;padding:8px 12px;font-size:.82rem;margin-top:8px;line-height:1.5}
+.cwmsg{color:var(--bad);display:block;min-height:1.2em;margin:6px 0}
+.cwmode{border-radius:14px;padding:10px 14px;font-weight:800;margin-bottom:4px}.cwmode.cut{background:var(--soft);color:var(--gd)}.cwmode.bulk{background:#EEF0FF;color:#4F46E5}
+@media(prefers-color-scheme:dark){.cwmode.bulk{background:#24264A;color:#A5B4FC}}
 </style></head><body><main>
 
 <div id="login" class="overlay" hidden>
@@ -179,7 +214,7 @@ dialog h2{font-size:1.2rem;font-weight:800;margin-bottom:4px}
 
 <!-- ================= DIET ================= -->
 <div id="pdt">
- <div class="ptitle"><h2>خطة الدايت</h2><button class="btn main" id="newd">+ دايت جديد</button></div>
+ <div class="ptitle"><h2>خطة الدايت</h2><div class="pbtns"><button class="btn" id="cwopen">✨ دايت مخصص</button><button class="btn main" id="newd">+ دايت جديد</button></div></div>
  <div id="dtbox"></div>
 </div>
 
@@ -200,6 +235,36 @@ dialog h2{font-size:1.2rem;font-weight:800;margin-bottom:4px}
  <div class="form"><label class="f">الهدف لكل يوم<input class="in" type="number" min="0" inputmode="decimal" id="ovv"></label></div>
  <div class="acts" style="margin-top:12px"><button class="btn main" id="ovsave">حفظ</button><button class="btn" id="ovclr">رجّع للدايت</button><button class="btn" id="ovx">إغلاق</button></div></dialog>
 <dialog id="hsdlg"><div class="grab"></div><h2>السجل (آخر 30 يوم)</h2><small>اضغط على أي يوم عشان تشوف التفاصيل.</small><div id="hslist" style="margin-top:10px"></div><div class="acts" style="margin-top:12px"><button class="btn" id="hsx">إغلاق</button></div></dialog>
+<dialog id="cwdlg"><div class="grab"></div>
+ <h2>✨ دايت مخصص ليك</h2><small>للتخسيس أو التضخيم: جاوب على كام سؤال، وهنعملك خطة أسبوع بأسبوع توصلك لهدفك.</small>
+ <div class="cwsteps"><span data-st="1">بياناتك</span><span data-st="2">نشاطك</span><span data-st="3">النظام</span><span data-st="4">المدة والنتيجة</span></div>
+ <div class="cwbody">
+  <section id="cw1">
+   <div class="cwseg"><button data-sex="m">👨 ذكر</button><button data-sex="f">👩 أنثى</button></div>
+   <div class="form">
+    <label class="f">السن<input class="in" id="cwAge" type="number" min="12" max="90" inputmode="numeric" placeholder="مثلاً 26"></label>
+    <label class="f">الطول (سم)<input class="in" id="cwH" type="number" inputmode="decimal" placeholder="مثلاً 170"></label>
+    <label class="f">الوزن (كجم)<input class="in" id="cwW" type="number" inputmode="decimal" placeholder="مثلاً 89"></label>
+    <label class="f">الوزن المستهدف<input class="in" id="cwTw" type="number" inputmode="decimal" placeholder="أقل للتخسيس، أكتر للتضخيم"></label>
+   </div>
+   <div class="cwbox"><b>من تقرير InBody (اختياري)</b><small>لو عندك الأرقام دي، النتيجة هتطلع أدق. لو مش عندك سيبها فاضية وهنحسبها.</small>
+    <div class="form">
+     <label class="f">الحرق الأساسي BMR<input class="in" id="cwBmr" type="number" inputmode="numeric" placeholder="سعرة"></label>
+     <label class="f">نسبة الدهون %<input class="in" id="cwBf" type="number" inputmode="decimal" placeholder="مثلاً 40"></label>
+     <label class="f w2">وزن العضلات (كجم)<input class="in" id="cwSmm" type="number" inputmode="decimal" placeholder="Skeletal Muscle Mass"></label>
+    </div></div>
+  </section>
+  <section id="cw2" hidden>
+   <div class="gh" style="margin-top:0">نشاطك اليومي اللي ناوي تعمله</div>
+   <div id="cwActs"></div>
+   <label class="cwtog"><input type="checkbox" id="cwGym"><span><b>هعمل تمارين مقاومة (جيم أو حديد)</b><small>بتحافظ على عضلاتك وتزودها وإنت بتخس</small></span></label>
+  </section>
+  <section id="cw3" hidden><div id="cwAn"></div><div id="cwTypes"></div></section>
+  <section id="cw4" hidden><div id="cwDur"></div><div id="cwRes"></div></section>
+ </div>
+ <small id="cwmsg" class="cwmsg"></small>
+ <div class="acts"><button class="btn" id="cwback">إلغاء</button><button class="btn main" id="cwnext">التالي</button></div>
+</dialog>
 <dialog id="tgdlg"><div class="grab"></div><h2>هدف اليوم</h2><small>اختار الدايت وحدد إنت فين فيه، أو اكتب هدفك بإيدك.</small>
  <div class="form" style="margin-top:12px">
   <label class="f w2">الدايت<select class="in" id="dsel"></select></label>
@@ -319,7 +384,7 @@ function pushShared(){const j=JSON.stringify(shPayload());lastSh=j;try{localStor
 function autoPublish(){let ch=false;
  const sync=(list,id,obj)=>{const j=list.findIndex(x=>x.id===id);const old=j>=0?JSON.stringify(list[j]):'';if(j>=0)list[j]=obj;else list.push(obj);if(old!==JSON.stringify(obj))ch=true};
  if(S.items.length){S.items.forEach(it=>{const nid=SH.next++;SH.items.push({...it,id:nid,sh:1});S.meals.forEach(m=>{if(m[it.id]!==undefined){m[nid]=m[it.id];delete m[it.id]}})});S.items=[];ch=true}
- S.diets.forEach(d=>{if(!d.pub)d.pub='s'+(SH.nd++);sync(SH.diets,d.pub,{id:d.pub,name:d.name,desc:d.desc||'',weeks:d.weeks.map(w=>w.slice())})});
+ S.diets.forEach(d=>{if(d.custom)return;if(!d.pub)d.pub='s'+(SH.nd++);sync(SH.diets,d.pub,{id:d.pub,name:d.name,desc:d.desc||'',weeks:d.weeks.map(w=>w.slice())})});
  S.meals.forEach((m,i)=>{const ids=Object.keys(m).filter(k=>k!=='pub');
   if(!ids.length||ids.some(k=>!SH.items.some(x=>String(x.id)===k)))return;
   if(!m.pub)m.pub='m'+(SH.nm++);const w={};ids.forEach(k=>w[k]=m[k]);
@@ -417,7 +482,7 @@ function histHTML(){const today=lk();let h='';
  for(let i=0;i<30;i++){const k=lk(new Date(Date.now()-i*864e5));const a=k===today?dayTotal():S.hist[k];if(!a)continue;
   const tg=histTarget(k);
   const dt=new Date(k+'T12:00:00').toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'short'});
-  const rows=[0,1,2,3].map(j=>{const tv=tg.t[j]||0,d=a[j]-tv,bad=tv>0&&(j===1?d<0:d>0);return {j,tv,d,bad}});
+  const rows=[0,1,2,3].map(j=>{const tv=tg.t[j]||0,d=a[j]-tv,bad=tv>0&&d>0;return {j,tv,d,bad}});
   const txt=r=>r.tv?(r.d>0?'+':'')+fmt(r.d):'—';
   h+=`<details class="hday"><summary><div class="hd"><b>${dt}</b><small>${esc(tg.label)}</small></div><div class="hchips">${rows.map(r=>`<span class="hchip${r.bad?' bad':''}">${NM[r.j]} ${txt(r)}</span>`).join('')}</div></summary>`+
    `<div class="hbody">${rows.map(r=>`<div class="hrow"><span>${NM[r.j]}</span><span>أكلت ${fmt(a[r.j])} · المفروض ${fmt(r.tv)} · <b class="${r.bad?'bad':''}">${txt(r)}</b> ${UN[r.j]}</span></div>`).join('')}</div></details>`}
@@ -537,9 +602,9 @@ $('ade').onclick=()=>{if(!armed2){armed2=true;$('ade').textContent='متأكد؟
 /* ---------- diet page ---------- */
 function renderDiet(){const box=$('dtbox'),p=dietPos();
  const d=findDiet(dOpen);
- $('newd').hidden=!!d;
+ $('newd').hidden=$('cwopen').hidden=!!d;
  if(!d){dOpen=null;
-  const card=(x,sh)=>`<div class="card dcard" data-od="${x.id}"><div class="row"><b>${esc(x.name)}</b><span class="tag">${x.weeks.length} أسبوع${sh||x.pub?' · عام':''}</span></div>${x.desc?`<small>${esc(x.desc)}</small>`:''}${p&&String(p.d.id)===String(x.id)?`<small class="link" style="margin-top:6px">● شغال دلوقتي · ${p.ended?'خلص':'الأسبوع '+(p.w+1)+' · اليوم '+(p.dw+1)}</small>`:''}</div>`;
+  const card=(x,sh)=>`<div class="card dcard" data-od="${x.id}"><div class="row"><b>${esc(x.name)}</b><span class="tag">${x.weeks.length} أسبوع${x.custom?' · مخصص':''}${sh||x.pub?' · عام':''}</span></div>${x.desc?`<small>${esc(x.desc)}</small>`:''}${p&&String(p.d.id)===String(x.id)?`<small class="link" style="margin-top:6px">● شغال دلوقتي · ${p.ended?'خلص':'الأسبوع '+(p.w+1)+' · اليوم '+(p.dw+1)}</small>`:''}</div>`;
   let h='';
   const mineD=new Set(S.diets.map(x=>x.pub).filter(Boolean));const shD=SH.diets.filter(x=>!mineD.has(x.id));
   if(shD.length)h+=`<div class="gh">دايتات عامة من الأدمن</div>`+shD.map(x=>card(x,true)).join('');
@@ -551,7 +616,7 @@ function renderDiet(){const box=$('dtbox'),p=dietPos();
   :`<div class="acts" style="margin-top:12px"><button class="btn soft" data-ed="1">تعديل</button><button class="btn danger" data-del="1">${dDel?'متأكد؟ امسحه':'حذف'}</button></div>`;
  box.innerHTML=`<button class="back" data-back="1">→ كل الدايتات</button>
   <div class="card"><div class="row"><b style="font-size:1.25rem">${esc(d.name)}</b><span class="tag">${d.weeks.length} أسبوع${sh?' · عام':''}</span></div>${d.desc?`<small>${esc(d.desc)}</small>`:''}${acts}</div>`+
-  d.weeks.map((w,i)=>`<div class="card wk${i===cw?' cur':''}" data-w="${i}"${sh?' style="cursor:default"':''}><div class="row"><b>الأسبوع ${i+1}</b>${i===cw?'<span class="tag">الأسبوع الحالي</span>':(sh?'':'<small>دوس للتعديل</small>')}</div><div class="vals">${w.map((v,j)=>`<div><b>${fmt(v)}</b><small><span class="dot" style="background:${MCOL[j]}"></span>${NM[j]}</small></div>`).join('')}</div></div>`).join('')}
+  d.weeks.map((w,i)=>`<div class="card wk${i===cw?' cur':''}" data-w="${i}"${sh?' style="cursor:default"':''}><div class="row"><b>الأسبوع ${i+1}${d.wl&&d.wl[i]?` <span class="wl">· ${d.wl[i]}</span>`:''}</b>${i===cw?'<span class="tag">الأسبوع الحالي</span>':(sh?'':'<small>دوس للتعديل</small>')}</div><div class="vals">${w.map((v,j)=>`<div><b>${fmt(v)}</b><small><span class="dot" style="background:${MCOL[j]}"></span>${NM[j]}</small></div>`).join('')}</div></div>`).join('')}
 $('dtbox').addEventListener('click',e=>{const t=e.target;const d=findDiet(dOpen);
  if(t.closest('[data-back]')){dOpen=null;dDel=false;renderDiet();return}
  const od=t.closest('[data-od]');if(od){dOpen=od.dataset.od;dDel=false;renderDiet();scrollTo(0,0);return}
@@ -586,6 +651,145 @@ $('wsave').onclick=()=>{const d=S.diets.find(x=>String(x.id)===String(wEdit.did)
  d.weeks[wEdit.i]=['wc','wp','wk','wf'].map(id=>Math.max(0,+$(id).value||0));syncPub(d);
  store();$('wlg').close();renderDiet();totals()};
 $('wcx').onclick=()=>$('wlg').close();
+
+/* ---------- custom diet wizard (personal, never shared) ---------- */
+const ACTS=[[1.2,'قاعد أغلب الوقت','شغل مكتبي ومفيش تمرين'],[1.375,'نشاط خفيف','مشي أو تمرين 1–3 أيام في الأسبوع'],[1.55,'نشاط متوسط','جيم أو جري 3–5 أيام في الأسبوع'],[1.725,'نشاط عالي','تمرين 6–7 أيام في الأسبوع'],[1.9,'نشاط عالي جداً','تمرين يومي قوي أو شغل بدني']];
+/* m: which goal the system fits (cut = lose weight, bulk = gain weight) */
+const DTYPES={
+ bal:{m:'cut',n:'متوازن عالي البروتين',d:'بروتين عالي يحافظ على العضلات، وكارب ودهون متوازنين. أسهل نظام تكمل عليه.',p:2.0,f:.25},
+ low:{m:'cut',n:'كارب منخفض',d:'كارب أقل ودهون أعلى. بيدي شبع أطول وبيقلل الجوع.',p:2.0,c:.20},
+ ifd:{m:'cut',n:'صيام متقطع 16:8',d:'نفس أرقام المتوازن، بس بتاكل في 8 ساعات وتصوم 16 ساعة.',p:2.0,f:.25},
+ keto:{m:'cut',n:'كيتو',d:'كارب قليل جداً (30 جم) والباقي دهون. سريع في الأول بس صعب، ويُفضّل تستشير دكتور.',p:1.8,cg:30},
+ bulk:{m:'bulk',n:'تضخيم نظيف',d:'فائض بسيط مع بروتين عالي، عشان تزود عضلات أكتر من الدهون.',p:2.0,f:.25},
+ bulkc:{m:'bulk',n:'كارب عالي للجيم',d:'كارب أعلى بيدي طاقة للتمرين ويساعد في بناء العضلات.',p:1.8,f:.20},
+ med:{m:'both',n:'البحر المتوسط',d:'زيت زيتون وسمك وخضار وحبوب كاملة. صحي جداً على المدى الطويل.',p:1.6,f:.35}
+};
+const mlabel=m=>m<=10?m+' شهور':m+' شهر';
+function dmac(type,kcal,goalW){const t=DTYPES[type],P=Math.round(t.p*goalW);let C,F;
+ if(t.cg!=null){C=t.cg;F=Math.max(0,Math.round((kcal-P*4-C*4)/9))}
+ else if(t.c!=null){C=Math.round(kcal*t.c/4);F=Math.max(0,Math.round((kcal-P*4-C*4)/9))}
+ else{F=Math.round(kcal*t.f/9);C=Math.max(0,Math.round((kcal-P*4-F*9)/4))}
+ return [Math.round(kcal),P,C,F]}
+let CW={};
+const cwNum=id=>{const v=$(id).value.trim();return v===''?null:+v};
+function cwAnalyze(p){const male=p.sex==='m',bmi=p.w/((p.h/100)**2),bfEst=p.bf==null;
+ const bf=bfEst?Math.min(60,Math.max(5,1.2*bmi+0.23*p.age-10.8*(male?1:0)-5.4)):p.bf;
+ const fat=p.w*bf/100,lean=p.w-fat;
+ const bmr=p.bmr!=null?p.bmr:(!bfEst?370+21.6*lean:10*p.w+6.25*p.h-5*p.age+(male?5:-161));
+ const bmrSrc=p.bmr!=null?'من عندك':(!bfEst?'محسوب من نسبة الدهون':'محسوب بالمعادلة');
+ const ideal=male?15:23;let tw=p.tw,twWhy='من عندك';
+ if(tw==null){if(bmi<18.5){tw=Math.round(22*(p.h/100)**2*10)/10;twWhy='مقترح لوزن طبيعي لطولك'}else{tw=Math.round(lean/(1-ideal/100)*10)/10;twWhy='مقترح لنسبة دهون '+ideal+'%'}}
+ const mode=tw>p.w?'bulk':'cut',fgoal=Math.max(tw*(male?.08:.16),tw-lean);
+ return {male,bmi,bf,bfEst,fat,lean,bmr,bmrSrc,ideal,tw,twWhy,mode,fgoal,smmIdeal:Math.round(tw*(male?.47:.40)*10)/10}}
+/* week by week; calories follow the changing body. D = daily deficit (cut) or surplus (bulk), in kcal */
+/* calorie cycling so the body doesn't adapt: light week, balanced week, easier week (average = D) */
+const CYC=[1.3,1,0.7],CYCN=['خفيف','متوازن','أعلى'];
+const cwFull=()=>CW.a.mode==='bulk'?CW.a.tw:CW.a.fgoal;
+function cwSim(weeks,D,goal){const p=CW.p,a=CW.a,act=ACTS[CW.act][0],bulk=a.mode==='bulk',min=a.male?1500:1200,floor=a.male?.06:.14;if(goal==null)goal=cwFull();
+ let F=a.fat,L=a.lean,W=p.w,mg=0,fg=0,hit=-1,done=false,dSum=0,dN=0;const wk=[],wl=[];
+ for(let i=0;i<weeks;i++){if(!done&&(bulk?W>=goal-0.05:F<=goal+0.05)){done=true;hit=i}
+  const tdee=(a.bmr+21.6*(L-a.lean))*act,slow=i>=52?.5:1;
+  /* cut: cap the average so even the light week stays safe and the weeks keep varying; bulk: light week = smallest surplus */
+  const kcal=done?tdee:bulk?tdee+D*CYC[2-i%3]:tdee-Math.max(0,Math.min(D,W*11/1.3,(tdee-min)/1.3))*CYC[i%3];
+  if(!done){dSum+=Math.abs(kcal-tdee);dN++}
+  wk.push(dmac(CW.type,kcal,a.tw));wl.push(done?'ثبات':CYCN[i%3]);
+  if(bulk){if(!done){const cap=(CW.gym?(a.male?.75:.4):(a.male?.1:.05))*12/52*slow,e=(kcal-tdee)*7,lg=Math.min(cap,e/2500),fw=Math.max(0,(e-lg*2500)/7700);L+=lg;F+=fw;mg+=lg;fg+=fw}}
+  else{F=Math.max(W*floor,done?goal:0,F-Math.max(0,tdee-kcal)*7/7700);const g=CW.gym?(done?(a.male?.5:.25):(a.male?.35:.18))*12/52*slow:0;L+=g;mg+=g}
+  W=F+L}
+ return {wk,wl,W,F,mg,fg,hit,lost:a.fat-F,bf:F/W*100,d:dN?dSum/dN:0}}
+const cwBase=()=>CW.a.mode==='bulk'?250:500;
+/* fullM: months to the exact ideal at a comfortable pace; sug: half of it = the "ideal look" stage */
+function cwTimes(){if(CW.tm)return CW.tm;const bulk=CW.a.mode==='bulk',f=cwSim(104,cwBase()),fullM=f.hit>=0?Math.max(3,Math.ceil(f.hit*12/52)):25;
+ const sug=Math.min(24,Math.max(3,Math.ceil(Math.min(fullM,24)/2)));
+ const st=cwSim(Math.round(sug*52/12),cwBase());let phase=bulk?Math.min(st.W,CW.a.tw):Math.max(st.F,CW.a.fgoal);
+ if(fullM<=sug)phase=cwFull();
+ return CW.tm={fullM,sug,phase,phW:st.W,phBf:st.bf}}
+function cwGoal(m){const t=cwTimes(),full=cwFull();if(m<=t.sug)return t.phase;if(m>=t.fullM)return full;return t.phase+(full-t.phase)*(m-t.sug)/(t.fullM-t.sug)}
+function cwPlan(months){const weeks=Math.round(months*52/12),bulk=CW.a.mode==='bulk',g=cwGoal(months),ok=r=>bulk?r.W>=g-0.05:r.F<=g+0.05;
+ let lo=bulk?100:150,hi=bulk?600:1000,r=cwSim(weeks,hi,g);
+ if(!ok(r))return {weeks,r,g,capped:true};
+ const easy=cwSim(weeks,lo,g);if(ok(easy))return {weeks,r:easy,g,capped:false};
+ for(let k=0;k<22;k++){const m=(lo+hi)/2,x=cwSim(weeks,m,g);if(ok(x)){hi=m;r=x}else lo=m}
+ return {weeks,r,g,capped:false}}
+function cwSuggest(){return cwTimes().sug}
+const cwStat=(l,v,i)=>`<div class="cwst"><small>${l}</small><b>${v}</b>${i?`<i>${i}</i>`:''}</div>`;
+function cwSex(){document.querySelectorAll('#cwdlg [data-sex]').forEach(b=>b.classList.toggle('on',b.dataset.sex===CW.sex))}
+function cwV1(){const p={sex:CW.sex,age:cwNum('cwAge'),h:cwNum('cwH'),w:cwNum('cwW'),tw:cwNum('cwTw'),bmr:cwNum('cwBmr'),bf:cwNum('cwBf'),smm:cwNum('cwSmm')};
+ const bad=(v,lo,hi)=>v==null||!(v>=lo&&v<=hi);
+ if(bad(p.age,12,90))return 'اكتب سنك (من 12 لـ 90).';
+ if(bad(p.h,120,230))return 'اكتب طولك بالسنتيمتر.';
+ if(bad(p.w,30,300))return 'اكتب وزنك بالكيلو.';
+ if(p.bf!=null&&bad(p.bf,3,70))return 'نسبة الدهون لازم تكون بين 3 و 70%.';
+ if(p.bmr!=null&&bad(p.bmr,800,4000))return 'رقم الـBMR شكله مش مظبوط.';
+ if(p.smm!=null&&bad(p.smm,8,80))return 'وزن العضلات شكله مش مظبوط.';
+ if(p.tw!=null&&bad(p.tw,30,300))return 'الوزن المستهدف شكله مش مظبوط.';
+ if(p.tw!=null&&Math.abs(p.tw-p.w)<=0.5)return 'الوزن المستهدف قريب جداً من وزنك. اكتب وزن أقل لو عايز تخس، أو أكتر لو عايز تزيد.';
+ const a=cwAnalyze(p);
+ if(p.tw==null&&a.mode==='cut'&&a.tw>=p.w-0.5)return 'وزنك قريب من المثالي. اكتب الوزن المستهدف: أقل من وزنك لو عايز تخس، أو أكتر لو عايز تزيد (تضخيم).';
+ CW.p=p;CW.a=a;return ''}
+function cwR2(){$('cwActs').innerHTML=ACTS.map(([f,n,d],i)=>`<button class="cwopt${CW.act===i?' on':''}" data-cwact="${i}"><b>${n}</b><small>${d}</small></button>`).join('');$('cwGym').checked=CW.gym}
+function cwR3(){const p=CW.p,a=CW.a=cwAnalyze(p),bulk=a.mode==='bulk',tdee=a.bmr*ACTS[CW.act][0];
+ const bmiTxt=a.bmi<18.5?'نحافة':a.bmi<25?'طبيعي':a.bmi<30?'زيادة وزن':'سمنة';
+ $('cwAn').innerHTML=`<div class="cwmode ${a.mode}">${bulk?'📈 هدفك: زيادة الوزن (تضخيم)':'📉 هدفك: تخسيس'}</div><div class="gh">تحليل جسمك</div><div class="cwgrid">`+
+  cwStat('مؤشر كتلة الجسم',fmt(a.bmi),bmiTxt)+cwStat('نسبة الدهون',fmt(a.bf)+'%',a.bfEst?'تقديرية من وزنك وطولك':'من عندك')+
+  cwStat('الحرق الأساسي',Math.round(a.bmr)+' سعر',a.bmrSrc)+cwStat('احتياجك اليومي',Math.round(tdee)+' سعر','عشان تثبت على وزنك')+
+  cwStat('الوزن المستهدف',fmt(a.tw)+' كجم',a.twWhy)+
+  (bulk?cwStat('محتاج تزيد',fmt(a.tw-p.w)+' كجم','من وزنك'):cwStat('دهون محتاج تخسرها',fmt(Math.max(0,a.fat-a.fgoal))+' كجم','تقريباً'))+
+  (p.smm!=null?cwStat('العضلات',fmt(p.smm)+' كجم',p.smm>=a.smmIdeal?'كويسة لوزنك المستهدف':'الأفضل توصل لـ '+fmt(a.smmIdeal)+' كجم'):'')+'</div>';
+ const list=Object.keys(DTYPES).filter(k=>DTYPES[k].m==='both'||DTYPES[k].m===a.mode);
+ const rec=bulk?(CW.gym?'bulkc':'bulk'):(CW.gym?'bal':(a.bf>(a.male?30:38)?'low':'bal'));
+ if(!CW.typePicked||!list.includes(CW.type)){CW.type=rec;CW.typePicked=false}
+ const k0=bulk?tdee+cwBase():Math.max(a.male?1500:1200,tdee-cwBase());
+ $('cwTypes').innerHTML=`<div class="gh">اختار نظام الدايت</div>`+list.map(k=>{const t=DTYPES[k],m=dmac(k,k0,a.tw);
+  return `<button class="cwopt${CW.type===k?' on':''}" data-cwtype="${k}"><b>${t.n}${k===rec?'<span class="cwrec">مقترح ليك</span>':''}</b><small>${t.d}</small><small class="mx">${m[0]} سعر · بروتين ${m[1]} · كارب ${m[2]} · دهون ${m[3]} جم</small></button>`}).join('')+
+  `<p class="cwnote">الأرقام دي لأول أسبوع، وبتتظبط لوحدها كل أسبوع مع ${bulk?'زيادة':'نزول'} وزنك.</p>`+
+  (bulk&&!CW.gym?'<div class="cwwarn">من غير تمارين مقاومة، أغلب الزيادة هتبقى دهون. الأفضل ترجع للخطوة اللي فاتت وتعلّم على الجيم.</div>':'')}
+function cwR4(){const p=CW.p,a=CW.a,bulk=a.mode==='bulk',t=cwTimes(),sug=t.sug,pl=cwPlan(CW.months),r=pl.r,g=pl.g,isFull=Math.abs(g-cwFull())<0.05;
+ const prog=(x,G)=>Math.max(0,Math.min(100,bulk?(x.W-p.w)/(G-p.w)*100:(a.fat-x.F)/(a.fat-G)*100));
+ const pct=pl.capped?prog(r,g):100,pctFull=isFull&&!pl.capped?100:prog(r,cwFull()),k1=r.wk[0][0],k2=r.wk[r.wk.length-1][0];
+ const cyc=r.wk.slice(0,3).map((w,i)=>`<span><small>أسبوع ${CYCN[i]}</small><b>${w[0]}</b></span>`).join('');
+ const fullTxt=t.fullM>24?'أكتر من سنتين':mlabel(t.fullM);
+ $('cwDur').innerHTML=`<div class="gh" style="margin-top:0">مدة الدايت</div><div class="cwdur"><button data-cwm="-1" ${CW.months<=3?'disabled':''} aria-label="أقل">−</button><b>${mlabel(CW.months)}</b><button data-cwm="1" ${CW.months>=24?'disabled':''} aria-label="أكتر">+</button></div>
+  <button class="cwsug" data-cwsug="${sug}">${sug===CW.months?'✓ ':''}المدة المقترحة: ${mlabel(sug)}</button>
+  <div class="cwplan"><div>🎯 <b>${mlabel(sug)}</b> توصل فيهم لشكل مثالي بالنسبة لجسمك دلوقتي (حوالي ${fmt(t.phW)} كجم، دهون ${Math.round(t.phBf)}%)</div>${fullTxt!==mlabel(sug)&&t.fullM>sug?`<div>🏁 <b>${fullTxt}</b> عشان توصل للوزن والنسبة المثالية بالظبط (${fmt(a.tw)} كجم${bulk?'':`، دهون ${Math.round(a.fgoal/a.tw*100)}%`})</div>`:''}</div>`;
+ const stats=bulk
+  ?cwStat('💪 عضلات هتزيدها',fmt(r.mg)+' كجم',CW.gym?'مع تمارين المقاومة':'من غير جيم')+cwStat('🧈 دهون هتزيد',fmt(r.fg)+' كجم','جزء طبيعي من التضخيم')
+  :cwStat('🔥 دهون هتخسرها',fmt(r.lost)+' كجم')+cwStat('💪 عضلات هتزيدها',CW.gym?fmt(r.mg)+' كجم':'0 كجم',CW.gym?'مع تمارين المقاومة':'البروتين العالي هيحافظ عليها');
+ $('cwRes').innerHTML=`<div class="gh">النتيجة المتوقعة</div><div class="cwgrid">`+stats+
+  cwStat('⚖️ وزنك المتوقع',fmt(r.W)+' كجم','بدل '+fmt(p.w)+' كجم')+cwStat('📉 نسبة الدهون',fmt(r.bf)+'%','بدل '+fmt(a.bf)+'%')+`</div>
+  <div class="cwst"><small>هتوصل لـ</small><b>${Math.round(pct)}% ${isFull?'من الوزن المثالي':'من الشكل المثالي'}</b><div class="cwbar"><i style="width:${pct}%"></i></div>${isFull?'':`<i>ومن الوزن والنسبة المثالية بالظبط: ${Math.round(pctFull)}%</i>`}</div>
+  <div class="gh">سعرات متغيرة كل أسبوع</div><div class="cwcyc">${cyc}</div><p class="cwnote" style="margin-top:4px">الأسابيع بتلف كده: خفيف ← متوازن ← أعلى، عشان جسمك ميتعودش ويقف النزول${bulk?' أو الزيادة':''}.</p>
+  <p class="cwnote">متوسط ${bulk?'الفائض':'العجز'} حوالي ${Math.round(r.d)} سعر في اليوم · متوسط ${bulk?'الزيادة':'النزول'} ${fmt(Math.abs(r.W-p.w)/pl.weeks)} كجم في الأسبوع${r.hit>=0?` · هتوصل للهدف تقريباً بعد ${r.hit} أسبوع، والباقي بسعرات ثبات`:''}</p>`+
+  (pl.capped?`<div class="cwwarn">المدة دي قصيرة شوية، بس أي حاجة هتوصلها هتفرق معاك. هتوصل لـ ${Math.round(pct)}% من الشكل المثالي، ولو عايز توصله كامل خليها ${mlabel(sug)}.</div>`:'')+
+  (bulk&&!CW.gym?'<div class="cwwarn">من غير تمارين مقاومة، أغلب الزيادة هتبقى دهون.</div>':'')+
+  `<label class="cwtog" style="margin-top:12px"><input type="checkbox" id="cwStart" ${CW.start?'checked':''}><span><b>ابدأ الدايت ده من النهارده</b><small>هيبقى الدايت الحالي في صفحة اليوم</small></span></label>
+  <p class="cwnote">⚠️ الأرقام دي تقديرية. لو عندك أي مشكلة صحية استشير دكتور قبل ما تبدأ.</p>`}
+function cwGo(n){CW.step=n;if(n<4)CW.tm=null;[1,2,3,4].forEach(i=>$('cw'+i).hidden=i!==n);
+ document.querySelectorAll('#cwdlg .cwsteps span').forEach(s=>{const i=+s.dataset.st;s.className=i===n?'on':i<n?'done':''});
+ $('cwback').textContent=n===1?'إلغاء':'رجوع';$('cwnext').textContent=n===4?'إنشاء الدايت ✓':'التالي';$('cwmsg').textContent='';
+ if(n===2)cwR2();if(n===3)cwR3();if(n===4){if(!CW.mPicked)CW.months=cwSuggest();cwR4()}
+ $('cwdlg').querySelector('.cwbody').scrollTop=0}
+function cwCreate(){const a=CW.a,p=CW.p,bulk=a.mode==='bulk',r=cwPlan(CW.months).r,id=S.dn++;
+ const desc0=bulk?`الهدف ${fmt(a.tw)} كجم · متوقع تزوّد ${fmt(r.mg)} كجم عضلات و${fmt(r.fg)} كجم دهون`
+  :`الهدف ${fmt(a.tw)} كجم · متوقع تخسر ${fmt(r.lost)} كجم دهون${CW.gym?` وتزوّد ${fmt(r.mg)} كجم عضلات`:''}`,desc=desc0+' · سعرات متغيرة كل أسبوع';
+ S.diets.push({id,name:`مخصص · ${DTYPES[CW.type].n} · ${mlabel(CW.months)}`,desc:desc+' · '+ACTS[CW.act][1],weeks:r.wk,wl:r.wl,custom:1});
+ if(CW.start)S.act={id:String(id),start:tk()};
+ S.prof={sex:p.sex,age:p.age,h:p.h,w:p.w,tw:p.tw,bmr:p.bmr,bf:p.bf,smm:p.smm,act:CW.act,gym:CW.gym};
+ store();$('cwdlg').close();dOpen=String(id);dDel=false;renderDiet();totals();scrollTo(0,0);toast('الدايت المخصص اتعمل ✓')}
+$('cwopen').onclick=()=>{const q=S.prof||{};CW={step:1,sex:q.sex||'m',act:q.act??1,gym:q.gym??true,type:'bal',months:3,start:true};
+ [['cwAge','age'],['cwH','h'],['cwW','w'],['cwTw','tw'],['cwBmr','bmr'],['cwBf','bf'],['cwSmm','smm']].forEach(([i,k])=>$(i).value=q[k]??'');
+ cwSex();cwGo(1);$('cwdlg').showModal()};
+$('cwnext').onclick=()=>{if(CW.step===1){const e=cwV1();if(e){$('cwmsg').textContent=e;return}cwGo(2)}
+ else if(CW.step===2){CW.gym=$('cwGym').checked;cwGo(3)}else if(CW.step===3){CW.mPicked=false;cwGo(4)}else cwCreate()};
+$('cwback').onclick=()=>{if(CW.step===1)$('cwdlg').close();else cwGo(CW.step-1)};
+$('cwdlg').addEventListener('click',e=>{const t=e.target.closest('[data-sex],[data-cwact],[data-cwtype],[data-cwm],[data-cwsug]');if(!t)return;const d=t.dataset;
+ if(d.sex){CW.sex=d.sex;cwSex()}
+ else if(d.cwact!==undefined){CW.act=+d.cwact;cwR2()}
+ else if(d.cwtype){CW.type=d.cwtype;CW.typePicked=true;CW.tm=null;cwR3()}
+ else if(d.cwm){CW.months=Math.min(24,Math.max(3,CW.months+(+d.cwm)));CW.mPicked=true;cwR4()}
+ else if(d.cwsug){CW.months=+d.cwsug;CW.mPicked=true;cwR4()}});
+$('cwdlg').addEventListener('input',()=>{$('cwmsg').textContent=''});
+$('cwdlg').addEventListener('change',e=>{if(e.target.id==='cwStart')CW.start=e.target.checked;if(e.target.id==='cwGym')CW.gym=e.target.checked});
 
 /* close sheets by tapping the dark backdrop */
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
