@@ -28,6 +28,8 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.GoogleAuthProvider;
 import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.MetadataChanges;
@@ -122,6 +124,7 @@ public class MainActivity extends Activity {
             if (!snap.exists()) return;
             Long code = snap.getLong("code");
             String url = snap.getString("url");
+            js("onVersion(" + (code == null ? 0 : code) + "," + q(url) + "," + q(snap.getString("notes")) + "," + BuildConfig.VERSION_CODE + ")");
             if (code != null && url != null && code > BuildConfig.VERSION_CODE)
                 js("onUpdate(" + q(url) + "," + q(snap.getString("notes")) + ")");
         });
@@ -198,6 +201,35 @@ public class MainActivity extends Activity {
             d.put("json", json);
             d.put("at", System.currentTimeMillis());
             db.document("shared/catalog").set(d).addOnSuccessListener(v -> js("onSharedSaved()"));
+        }
+
+        /** Admin only: publishes a new APK link and raises app/version.code by one, in one transaction. */
+        @JavascriptInterface
+        public void publishUpdate(String url, String notes) {
+            FirebaseUser u = auth.getCurrentUser();
+            if (!isAdmin(u)) return;
+            DocumentReference ref = db.document("app/version");
+            db.runTransaction(tr -> {
+                DocumentSnapshot cur = tr.get(ref);
+                Long c = cur.exists() ? cur.getLong("code") : null;
+                if (url.equals(cur.getString("url")))
+                    throw new FirebaseFirestoreException("same", FirebaseFirestoreException.Code.ABORTED);
+                long next = (c == null ? BuildConfig.VERSION_CODE : c) + 1;
+                Map<String, Object> d = new HashMap<>();
+                d.put("code", next);
+                d.put("url", url);
+                d.put("notes", notes == null || notes.isEmpty() ? null : notes);
+                tr.set(ref, d);
+                return next;
+            }).addOnSuccessListener(next -> {
+                js("onPublished(" + next + ")");
+                checkUpdate();
+            }).addOnFailureListener(e -> {
+                String m = e.getMessage() != null && e.getMessage().contains("same") ? "اللينك ده متنشر قبل كده."
+                        : e.getMessage() != null && e.getMessage().contains("PERMISSION") ? "Firestore رافض. لازم تحدّث الرولز الأول."
+                        : "النشر ما نجحش. اتأكد إنك متصل بالنت.";
+                js("onPublishError(" + q(m) + ")");
+            });
         }
 
         @JavascriptInterface

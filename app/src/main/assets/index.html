@@ -156,6 +156,7 @@ dialog h2{font-size:1.2rem;font-weight:800;margin-bottom:4px}
 .cwdur b{font-size:1.5rem;min-width:110px;text-align:center}
 .cwsug{display:block;margin:0 auto 6px;font-size:.8rem;color:var(--gd);background:var(--soft);border-radius:12px;padding:5px 12px;font-weight:700}
 .cwbar{height:12px;background:var(--card);border-radius:8px;overflow:hidden;margin:6px 0 4px}.cwbar i{display:block;height:100%;background:var(--g);border-radius:8px}
+.pubbox{background:var(--card);border-radius:16px;padding:12px;margin:0 0 14px;display:grid;gap:6px}.pubbox small{color:var(--dim);line-height:1.6}.pubmsg{color:var(--bad)!important;min-height:1.2em}.pubmsg.ok{color:var(--gd)!important}
 .cwnote{font-size:.8rem;color:var(--dim);line-height:1.6;margin-top:8px}
 .cwplan{background:var(--card);border-radius:14px;padding:10px 12px;font-size:.85rem;line-height:1.7;display:grid;gap:4px;margin-top:4px}
 .cwcyc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cwcyc span{background:var(--card);border-radius:12px;padding:8px;text-align:center}.cwcyc small{display:block;color:var(--dim);font-size:.75rem}.cwcyc b{font-size:1.05rem}
@@ -237,7 +238,7 @@ dialog h2{font-size:1.2rem;font-weight:800;margin-bottom:4px}
 <dialog id="hsdlg"><div class="grab"></div><h2>السجل (آخر 30 يوم)</h2><small>اضغط على أي يوم عشان تشوف التفاصيل.</small><div id="hslist" style="margin-top:10px"></div><div class="acts" style="margin-top:12px"><button class="btn" id="hsx">إغلاق</button></div></dialog>
 <dialog id="cwdlg"><div class="grab"></div>
  <h2>✨ دايت مخصص ليك</h2><small>للتخسيس أو التضخيم: جاوب على كام سؤال، وهنعملك خطة أسبوع بأسبوع توصلك لهدفك.</small>
- <div class="cwsteps"><span data-st="1">بياناتك</span><span data-st="2">نشاطك</span><span data-st="3">النظام</span><span data-st="4">المدة والنتيجة</span></div>
+ <div class="cwsteps"><span data-st="1">بياناتك</span><span data-st="2">نشاطك</span><span data-st="3">المدة</span><span data-st="4">النظام والنتيجة</span></div>
  <div class="cwbody">
   <section id="cw1">
    <div class="cwseg"><button data-sex="m">👨 ذكر</button><button data-sex="f">👩 أنثى</button></div>
@@ -250,7 +251,7 @@ dialog h2{font-size:1.2rem;font-weight:800;margin-bottom:4px}
    <div class="cwbox"><b>من تقرير InBody (اختياري)</b><small>لو عندك الأرقام دي، النتيجة هتطلع أدق. لو مش عندك سيبها فاضية وهنحسبها.</small>
     <div class="form">
      <label class="f">الحرق الأساسي BMR<input class="in" id="cwBmr" type="number" inputmode="numeric" placeholder="سعرة"></label>
-     <label class="f">نسبة الدهون %<input class="in" id="cwBf" type="number" inputmode="decimal" placeholder="مثلاً 40"></label>
+     <label class="f">كتلة الدهون (كجم)<input class="in" id="cwFm" type="number" inputmode="decimal" placeholder="Body Fat Mass"></label>
      <label class="f w2">وزن العضلات (كجم)<input class="in" id="cwSmm" type="number" inputmode="decimal" placeholder="Skeletal Muscle Mass"></label>
     </div></div>
   </section>
@@ -259,8 +260,8 @@ dialog h2{font-size:1.2rem;font-weight:800;margin-bottom:4px}
    <div id="cwActs"></div>
    <label class="cwtog"><input type="checkbox" id="cwGym"><span><b>هعمل تمارين مقاومة (جيم أو حديد)</b><small>بتحافظ على عضلاتك وتزودها وإنت بتخس</small></span></label>
   </section>
-  <section id="cw3" hidden><div id="cwAn"></div><div id="cwTypes"></div></section>
-  <section id="cw4" hidden><div id="cwDur"></div><div id="cwRes"></div></section>
+  <section id="cw3" hidden><div id="cwAn"></div><div id="cwDur"></div></section>
+  <section id="cw4" hidden><div id="cwTypes"></div><div id="cwRes"></div></section>
  </div>
  <small id="cwmsg" class="cwmsg"></small>
  <div class="acts"><button class="btn" id="cwback">إلغاء</button><button class="btn main" id="cwnext">التالي</button></div>
@@ -412,11 +413,29 @@ function acct(){const a=$('av');
  if(ME){a.className='av';a.innerHTML=esc((ME.email||'?')[0].toUpperCase())+(ME.admin?'<i>أدمن</i>':'')}
  else{a.className='av guest';a.innerHTML='👤'}}
 $('av').onclick=()=>{
- $('accb').innerHTML=ME?`<h2>حسابك</h2><small>${esc(ME.email)}${ME.admin?' · أدمن':''}</small><small style="margin:6px 0 14px">${esc($('sync').textContent)}</small><button class="btn wide danger" id="out">تسجيل الخروج</button>`
+ $('accb').innerHTML=ME?`<h2>حسابك</h2><small>${esc(ME.email)}${ME.admin?' · أدمن':''}</small><small style="margin:6px 0 14px">${esc($('sync').textContent)}</small>${ME.admin?pubBox():''}<button class="btn wide danger" id="out">تسجيل الخروج</button>`
   :`<h2>وضع الضيف</h2><small style="margin-bottom:14px">بياناتك محفوظة على الموبايل بس. سجّل دخول عشان تترفع على حسابك وترجعلك لو التطبيق اتمسح.</small><button class="btn wide main" id="in">الدخول بحساب جوجل</button>`;
  $('accdlg').showModal()};
 $('accx').onclick=()=>$('accdlg').close();
-$('accb').addEventListener('click',e=>{if(e.target.id==='in'){$('accdlg').close();signIn()}if(e.target.id==='out'){$('accdlg').close();signOut()}});
+/* ---------- admin: publish a new APK from inside the app ---------- */
+let VER=null;
+window.onVersion=(code,url,notes,mine)=>{VER={code,url,notes,mine};if($('pubcur'))$('pubcur').innerHTML=pubCur()};
+const pubCur=()=>VER?`النسخة المنشورة دلوقتي: كود <b>${VER.code}</b> · النسخة اللي عندك: كود <b>${VER.mine}</b>`:'بيجيب النسخة المنشورة…';
+function pubBox(){return `<div class="pubbox"><b>🚀 نشر تحديث جديد</b><small id="pubcur">${pubCur()}</small>
+ <label class="f">لينك الـAPK الجديد<input class="in" id="puburl" type="url" dir="ltr" placeholder="https://…/diet-plan-2.2.apk"></label>
+ <label class="f">ملاحظات (اختياري)<input class="in" id="pubnotes" placeholder="مثلاً: دايت مخصص وسعرات متغيرة"></label>
+ <small class="pubmsg" id="pubmsg"></small><button class="btn wide main" id="pubgo">انشر التحديث للكل</button></div>`}
+function pubGo(){const url=$('puburl').value.trim(),notes=$('pubnotes').value.trim(),m=$('pubmsg');m.className='pubmsg';
+ if(!/^https:\/\/\S+\.apk$/i.test(url)){m.textContent='اكتب لينك APK صحيح، بيبدأ بـ https ويخلص بـ .apk';return}
+ if(VER&&VER.url===url){m.textContent='اللينك ده متنشر قبل كده.';return}
+ if(!window.Android||!Android.publishUpdate){m.textContent='النشر بيشتغل من التطبيق على الموبايل بس.';return}
+ const next=VER?VER.code+1:'الجديد';
+ const g=$('pubgo');if(!g.dataset.sure){g.dataset.sure=1;g.textContent=`متأكد؟ دوس تاني للنشر بكود ${next}`;m.className='pubmsg ok';m.textContent='كل اللي عندهم كود أقل هيظهرلهم شريط التحديث.';return}
+ delete g.dataset.sure;g.textContent='انشر التحديث للكل';
+ $('pubgo').disabled=true;m.textContent='بينشر…';Android.publishUpdate(url,notes)}
+window.onPublished=code=>{toast('✓ التحديث اتنشر للكل · كود '+code);const m=$('pubmsg');if(m){m.className='pubmsg ok';m.textContent='اتنشر ✓ الكود بقى '+code;$('pubgo').disabled=false;$('puburl').value='';$('pubnotes').value=''}};
+window.onPublishError=msg=>{const m=$('pubmsg');if(m){m.textContent=msg;$('pubgo').disabled=false}else toast(msg)};
+$('accb').addEventListener('click',e=>{if(e.target.id==='in'){$('accdlg').close();signIn()}if(e.target.id==='out'){$('accdlg').close();signOut()}if(e.target.id==='pubgo')pubGo()});
 function signIn(){if(!window.Android){$('lmsg').textContent='سجّل دخول من التطبيق على الموبايل.';return}$('lmsg').textContent='';say('بيسجل الدخول…');Android.signIn()}
 function signOut(){guest=false;if(window.Android)Android.signOut()}
 $('gg').onclick=signIn;
@@ -714,12 +733,13 @@ function cwPlan(months){const weeks=Math.round(months*52/12),bulk=CW.a.mode==='b
 function cwSuggest(){return cwTimes().sug}
 const cwStat=(l,v,i)=>`<div class="cwst"><small>${l}</small><b>${v}</b>${i?`<i>${i}</i>`:''}</div>`;
 function cwSex(){document.querySelectorAll('#cwdlg [data-sex]').forEach(b=>b.classList.toggle('on',b.dataset.sex===CW.sex))}
-function cwV1(){const p={sex:CW.sex,age:cwNum('cwAge'),h:cwNum('cwH'),w:cwNum('cwW'),tw:cwNum('cwTw'),bmr:cwNum('cwBmr'),bf:cwNum('cwBf'),smm:cwNum('cwSmm')};
+function cwV1(){const p={sex:CW.sex,age:cwNum('cwAge'),h:cwNum('cwH'),w:cwNum('cwW'),tw:cwNum('cwTw'),bmr:cwNum('cwBmr'),fm:cwNum('cwFm'),smm:cwNum('cwSmm')};
  const bad=(v,lo,hi)=>v==null||!(v>=lo&&v<=hi);
  if(bad(p.age,12,90))return 'اكتب سنك (من 12 لـ 90).';
  if(bad(p.h,120,230))return 'اكتب طولك بالسنتيمتر.';
  if(bad(p.w,30,300))return 'اكتب وزنك بالكيلو.';
- if(p.bf!=null&&bad(p.bf,3,70))return 'نسبة الدهون لازم تكون بين 3 و 70%.';
+ if(p.fm!=null&&bad(p.fm,1,p.w*.7))return 'كتلة الدهون شكلها مش مظبوطة. اكتبها بالكيلو زي ما في تقرير InBody (Body Fat Mass).';
+ p.bf=p.fm!=null?p.fm/p.w*100:null;
  if(p.bmr!=null&&bad(p.bmr,800,4000))return 'رقم الـBMR شكله مش مظبوط.';
  if(p.smm!=null&&bad(p.smm,8,80))return 'وزن العضلات شكله مش مظبوط.';
  if(p.tw!=null&&bad(p.tw,30,300))return 'الوزن المستهدف شكله مش مظبوط.';
@@ -731,63 +751,70 @@ function cwR2(){$('cwActs').innerHTML=ACTS.map(([f,n,d],i)=>`<button class="cwop
 function cwR3(){const p=CW.p,a=CW.a=cwAnalyze(p),bulk=a.mode==='bulk',tdee=a.bmr*ACTS[CW.act][0];
  const bmiTxt=a.bmi<18.5?'نحافة':a.bmi<25?'طبيعي':a.bmi<30?'زيادة وزن':'سمنة';
  $('cwAn').innerHTML=`<div class="cwmode ${a.mode}">${bulk?'📈 هدفك: زيادة الوزن (تضخيم)':'📉 هدفك: تخسيس'}</div><div class="gh">تحليل جسمك</div><div class="cwgrid">`+
-  cwStat('مؤشر كتلة الجسم',fmt(a.bmi),bmiTxt)+cwStat('نسبة الدهون',fmt(a.bf)+'%',a.bfEst?'تقديرية من وزنك وطولك':'من عندك')+
+  cwStat('مؤشر كتلة الجسم',fmt(a.bmi),bmiTxt)+cwStat('نسبة الدهون',fmt(a.bf)+'%',a.bfEst?'تقديرية من وزنك وطولك':'من كتلة الدهون '+fmt(p.fm)+' كجم')+
   cwStat('الحرق الأساسي',Math.round(a.bmr)+' سعر',a.bmrSrc)+cwStat('احتياجك اليومي',Math.round(tdee)+' سعر','عشان تثبت على وزنك')+
   cwStat('الوزن المستهدف',fmt(a.tw)+' كجم',a.twWhy)+
   (bulk?cwStat('محتاج تزيد',fmt(a.tw-p.w)+' كجم','من وزنك'):cwStat('دهون محتاج تخسرها',fmt(Math.max(0,a.fat-a.fgoal))+' كجم','تقريباً'))+
   (p.smm!=null?cwStat('العضلات',fmt(p.smm)+' كجم',p.smm>=a.smmIdeal?'كويسة لوزنك المستهدف':'الأفضل توصل لـ '+fmt(a.smmIdeal)+' كجم'):'')+'</div>';
- const list=Object.keys(DTYPES).filter(k=>DTYPES[k].m==='both'||DTYPES[k].m===a.mode);
- const rec=bulk?(CW.gym?'bulkc':'bulk'):(CW.gym?'bal':(a.bf>(a.male?30:38)?'low':'bal'));
- if(!CW.typePicked||!list.includes(CW.type)){CW.type=rec;CW.typePicked=false}
- const k0=bulk?tdee+cwBase():Math.max(a.male?1500:1200,tdee-cwBase());
+ const list=cwList(),rec=cwRec();
+ if(!CW.typePicked||!list.includes(CW.type)){CW.type=rec;CW.typePicked=false}}
+const cwList=()=>Object.keys(DTYPES).filter(k=>DTYPES[k].m==='both'||DTYPES[k].m===CW.a.mode);
+function cwRec(){const a=CW.a;return a.mode==='bulk'?(CW.gym?'bulkc':'bulk'):(CW.gym?'bal':(a.bf>(a.male?30:38)?'low':'bal'))}
+/* types are chosen after the duration: their numbers come from the plan for that duration */
+function cwRT(){const a=CW.a,bulk=a.mode==='bulk',list=cwList(),rec=cwRec(),w3=cwPlan(CW.months).r.wk.slice(0,3),k0=w3.reduce((x,w)=>x+w[0],0)/w3.length;
  $('cwTypes').innerHTML=`<div class="gh">اختار نظام الدايت</div>`+list.map(k=>{const t=DTYPES[k],m=dmac(k,k0,a.tw);
   return `<button class="cwopt${CW.type===k?' on':''}" data-cwtype="${k}"><b>${t.n}${k===rec?'<span class="cwrec">مقترح ليك</span>':''}</b><small>${t.d}</small><small class="mx">${m[0]} سعر · بروتين ${m[1]} · كارب ${m[2]} · دهون ${m[3]} جم</small></button>`}).join('')+
-  `<p class="cwnote">الأرقام دي لأول أسبوع، وبتتظبط لوحدها كل أسبوع مع ${bulk?'زيادة':'نزول'} وزنك.</p>`+
-  (bulk&&!CW.gym?'<div class="cwwarn">من غير تمارين مقاومة، أغلب الزيادة هتبقى دهون. الأفضل ترجع للخطوة اللي فاتت وتعلّم على الجيم.</div>':'')}
-function cwR4(){const p=CW.p,a=CW.a,bulk=a.mode==='bulk',t=cwTimes(),sug=t.sug,pl=cwPlan(CW.months),r=pl.r,g=pl.g,isFull=Math.abs(g-cwFull())<0.05;
+  `<p class="cwnote">الأرقام دي متوسط أول 3 أسابيع لمدة ${mlabel(CW.months)}، وبتتظبط لوحدها كل أسبوع مع ${bulk?'زيادة':'نزول'} وزنك.</p>`+
+  (bulk&&!CW.gym?'<div class="cwwarn">من غير تمارين مقاومة، أغلب الزيادة هتبقى دهون. الأفضل ترجع لخطوة نشاطك وتعلّم على الجيم.</div>':'')}
+function cwPlanInfo(){const p=CW.p,a=CW.a,bulk=a.mode==='bulk',t=cwTimes(),sug=t.sug,pl=cwPlan(CW.months),r=pl.r,g=pl.g,isFull=Math.abs(g-cwFull())<0.05;
  const prog=(x,G)=>Math.max(0,Math.min(100,bulk?(x.W-p.w)/(G-p.w)*100:(a.fat-x.F)/(a.fat-G)*100));
  const pct=pl.capped?prog(r,g):100,pctFull=isFull&&!pl.capped?100:prog(r,cwFull()),k1=r.wk[0][0],k2=r.wk[r.wk.length-1][0];
  const cyc=r.wk.slice(0,3).map((w,i)=>`<span><small>أسبوع ${CYCN[i]}</small><b>${w[0]}</b></span>`).join('');
  const fullTxt=t.fullM>24?'أكتر من سنتين':mlabel(t.fullM);
- $('cwDur').innerHTML=`<div class="gh" style="margin-top:0">مدة الدايت</div><div class="cwdur"><button data-cwm="-1" ${CW.months<=3?'disabled':''} aria-label="أقل">−</button><b>${mlabel(CW.months)}</b><button data-cwm="1" ${CW.months>=24?'disabled':''} aria-label="أكتر">+</button></div>
+ return {p,a,bulk,t,sug,pl,r,g,isFull,pct,pctFull,k1,k2,cyc,fullTxt}}
+function cwRD(){const {a,bulk,t,sug,pl,r,isFull,pct,fullTxt}=cwPlanInfo();
+ $('cwDur').innerHTML=`<div class="gh">اختار مدة الدايت</div><div class="cwdur"><button data-cwm="-1" ${CW.months<=3?'disabled':''} aria-label="أقل">−</button><b>${mlabel(CW.months)}</b><button data-cwm="1" ${CW.months>=24?'disabled':''} aria-label="أكتر">+</button></div>
   <button class="cwsug" data-cwsug="${sug}">${sug===CW.months?'✓ ':''}المدة المقترحة: ${mlabel(sug)}</button>
-  <div class="cwplan"><div>🎯 <b>${mlabel(sug)}</b> توصل فيهم لشكل مثالي بالنسبة لجسمك دلوقتي (حوالي ${fmt(t.phW)} كجم، دهون ${Math.round(t.phBf)}%)</div>${fullTxt!==mlabel(sug)&&t.fullM>sug?`<div>🏁 <b>${fullTxt}</b> عشان توصل للوزن والنسبة المثالية بالظبط (${fmt(a.tw)} كجم${bulk?'':`، دهون ${Math.round(a.fgoal/a.tw*100)}%`})</div>`:''}</div>`;
+  <div class="cwplan"><div>🎯 <b>${mlabel(sug)}</b> توصل فيهم لشكل مثالي بالنسبة لجسمك دلوقتي (حوالي ${fmt(t.phW)} كجم، دهون ${Math.round(t.phBf)}%)</div>${fullTxt!==mlabel(sug)&&t.fullM>sug?`<div>🏁 <b>${fullTxt}</b> عشان توصل للوزن والنسبة المثالية بالظبط (${fmt(a.tw)} كجم${bulk?'':`، دهون ${Math.round(a.fgoal/a.tw*100)}%`})</div>`:''}</div>
+  <div class="cwst" style="margin-top:10px"><small>عشان ${mlabel(CW.months)} الدايت هيبقى</small><b>${bulk?'فائض':'عجز'} حوالي ${Math.round(r.d)} سعر في اليوم</b><div class="cwbar"><i style="width:${pct}%"></i></div><i>هتوصل لـ ${Math.round(pct)}% ${isFull?'من الوزن المثالي':'من الشكل المثالي'} · ${bulk?`تزيد حوالي ${fmt(r.W-CW.p.w)} كجم`:`تخسر حوالي ${fmt(r.lost)} كجم دهون`}</i></div>`+
+  (pl.capped?`<div class="cwwarn">المدة دي قصيرة شوية، بس أي حاجة هتوصلها هتفرق معاك. ولو عايز توصل للشكل المثالي كامل خليها ${mlabel(sug)}.</div>`:'')}
+function cwRR(){const {p,a,bulk,sug,pl,r,isFull,pct,pctFull,cyc}=cwPlanInfo();
  const stats=bulk
   ?cwStat('💪 عضلات هتزيدها',fmt(r.mg)+' كجم',CW.gym?'مع تمارين المقاومة':'من غير جيم')+cwStat('🧈 دهون هتزيد',fmt(r.fg)+' كجم','جزء طبيعي من التضخيم')
   :cwStat('🔥 دهون هتخسرها',fmt(r.lost)+' كجم')+cwStat('💪 عضلات هتزيدها',CW.gym?fmt(r.mg)+' كجم':'0 كجم',CW.gym?'مع تمارين المقاومة':'البروتين العالي هيحافظ عليها');
- $('cwRes').innerHTML=`<div class="gh">النتيجة المتوقعة</div><div class="cwgrid">`+stats+
+ $('cwRes').innerHTML=`<div class="gh">النتيجة المتوقعة في ${mlabel(CW.months)}</div><div class="cwgrid">`+stats+
   cwStat('⚖️ وزنك المتوقع',fmt(r.W)+' كجم','بدل '+fmt(p.w)+' كجم')+cwStat('📉 نسبة الدهون',fmt(r.bf)+'%','بدل '+fmt(a.bf)+'%')+`</div>
   <div class="cwst"><small>هتوصل لـ</small><b>${Math.round(pct)}% ${isFull?'من الوزن المثالي':'من الشكل المثالي'}</b><div class="cwbar"><i style="width:${pct}%"></i></div>${isFull?'':`<i>ومن الوزن والنسبة المثالية بالظبط: ${Math.round(pctFull)}%</i>`}</div>
   <div class="gh">سعرات متغيرة كل أسبوع</div><div class="cwcyc">${cyc}</div><p class="cwnote" style="margin-top:4px">الأسابيع بتلف كده: خفيف ← متوازن ← أعلى، عشان جسمك ميتعودش ويقف النزول${bulk?' أو الزيادة':''}.</p>
   <p class="cwnote">متوسط ${bulk?'الفائض':'العجز'} حوالي ${Math.round(r.d)} سعر في اليوم · متوسط ${bulk?'الزيادة':'النزول'} ${fmt(Math.abs(r.W-p.w)/pl.weeks)} كجم في الأسبوع${r.hit>=0?` · هتوصل للهدف تقريباً بعد ${r.hit} أسبوع، والباقي بسعرات ثبات`:''}</p>`+
-  (pl.capped?`<div class="cwwarn">المدة دي قصيرة شوية، بس أي حاجة هتوصلها هتفرق معاك. هتوصل لـ ${Math.round(pct)}% من الشكل المثالي، ولو عايز توصله كامل خليها ${mlabel(sug)}.</div>`:'')+
-  (bulk&&!CW.gym?'<div class="cwwarn">من غير تمارين مقاومة، أغلب الزيادة هتبقى دهون.</div>':'')+
+  ''+
   `<label class="cwtog" style="margin-top:12px"><input type="checkbox" id="cwStart" ${CW.start?'checked':''}><span><b>ابدأ الدايت ده من النهارده</b><small>هيبقى الدايت الحالي في صفحة اليوم</small></span></label>
   <p class="cwnote">⚠️ الأرقام دي تقديرية. لو عندك أي مشكلة صحية استشير دكتور قبل ما تبدأ.</p>`}
-function cwGo(n){CW.step=n;if(n<4)CW.tm=null;[1,2,3,4].forEach(i=>$('cw'+i).hidden=i!==n);
+function cwGo(n){CW.step=n;if(n<3)CW.tm=null;[1,2,3,4].forEach(i=>$('cw'+i).hidden=i!==n);
  document.querySelectorAll('#cwdlg .cwsteps span').forEach(s=>{const i=+s.dataset.st;s.className=i===n?'on':i<n?'done':''});
  $('cwback').textContent=n===1?'إلغاء':'رجوع';$('cwnext').textContent=n===4?'إنشاء الدايت ✓':'التالي';$('cwmsg').textContent='';
- if(n===2)cwR2();if(n===3)cwR3();if(n===4){if(!CW.mPicked)CW.months=cwSuggest();cwR4()}
+ if(n===2)cwR2();if(n===3){cwR3();if(!CW.mPicked)CW.months=cwSuggest();cwRD()}if(n===4){cwRT();cwRR()}
  $('cwdlg').querySelector('.cwbody').scrollTop=0}
 function cwCreate(){const a=CW.a,p=CW.p,bulk=a.mode==='bulk',r=cwPlan(CW.months).r,id=S.dn++;
  const desc0=bulk?`الهدف ${fmt(a.tw)} كجم · متوقع تزوّد ${fmt(r.mg)} كجم عضلات و${fmt(r.fg)} كجم دهون`
   :`الهدف ${fmt(a.tw)} كجم · متوقع تخسر ${fmt(r.lost)} كجم دهون${CW.gym?` وتزوّد ${fmt(r.mg)} كجم عضلات`:''}`,desc=desc0+' · سعرات متغيرة كل أسبوع';
  S.diets.push({id,name:`مخصص · ${DTYPES[CW.type].n} · ${mlabel(CW.months)}`,desc:desc+' · '+ACTS[CW.act][1],weeks:r.wk,wl:r.wl,custom:1});
  if(CW.start)S.act={id:String(id),start:tk()};
- S.prof={sex:p.sex,age:p.age,h:p.h,w:p.w,tw:p.tw,bmr:p.bmr,bf:p.bf,smm:p.smm,act:CW.act,gym:CW.gym};
+ S.prof={sex:p.sex,age:p.age,h:p.h,w:p.w,tw:p.tw,bmr:p.bmr,fm:p.fm,smm:p.smm,act:CW.act,gym:CW.gym};
  store();$('cwdlg').close();dOpen=String(id);dDel=false;renderDiet();totals();scrollTo(0,0);toast('الدايت المخصص اتعمل ✓')}
 $('cwopen').onclick=()=>{const q=S.prof||{};CW={step:1,sex:q.sex||'m',act:q.act??1,gym:q.gym??true,type:'bal',months:3,start:true};
- [['cwAge','age'],['cwH','h'],['cwW','w'],['cwTw','tw'],['cwBmr','bmr'],['cwBf','bf'],['cwSmm','smm']].forEach(([i,k])=>$(i).value=q[k]??'');
+ [['cwAge','age'],['cwH','h'],['cwW','w'],['cwTw','tw'],['cwBmr','bmr'],['cwSmm','smm']].forEach(([i,k])=>$(i).value=q[k]??'');
+ $('cwFm').value=q.fm??(q.bf!=null&&q.w?Math.round(q.bf*q.w/10)/10:'');
  cwSex();cwGo(1);$('cwdlg').showModal()};
 $('cwnext').onclick=()=>{if(CW.step===1){const e=cwV1();if(e){$('cwmsg').textContent=e;return}cwGo(2)}
- else if(CW.step===2){CW.gym=$('cwGym').checked;cwGo(3)}else if(CW.step===3){CW.mPicked=false;cwGo(4)}else cwCreate()};
+ else if(CW.step===2){CW.gym=$('cwGym').checked;CW.mPicked=false;cwGo(3)}else if(CW.step===3)cwGo(4);else cwCreate()};
 $('cwback').onclick=()=>{if(CW.step===1)$('cwdlg').close();else cwGo(CW.step-1)};
 $('cwdlg').addEventListener('click',e=>{const t=e.target.closest('[data-sex],[data-cwact],[data-cwtype],[data-cwm],[data-cwsug]');if(!t)return;const d=t.dataset;
  if(d.sex){CW.sex=d.sex;cwSex()}
  else if(d.cwact!==undefined){CW.act=+d.cwact;cwR2()}
- else if(d.cwtype){CW.type=d.cwtype;CW.typePicked=true;CW.tm=null;cwR3()}
- else if(d.cwm){CW.months=Math.min(24,Math.max(3,CW.months+(+d.cwm)));CW.mPicked=true;cwR4()}
- else if(d.cwsug){CW.months=+d.cwsug;CW.mPicked=true;cwR4()}});
+ else if(d.cwtype){CW.type=d.cwtype;CW.typePicked=true;cwRT();cwRR()}
+ else if(d.cwm){CW.months=Math.min(24,Math.max(3,CW.months+(+d.cwm)));CW.mPicked=true;cwRD()}
+ else if(d.cwsug){CW.months=+d.cwsug;CW.mPicked=true;cwRD()}});
 $('cwdlg').addEventListener('input',()=>{$('cwmsg').textContent=''});
 $('cwdlg').addEventListener('change',e=>{if(e.target.id==='cwStart')CW.start=e.target.checked;if(e.target.id==='cwGym')CW.gym=e.target.checked});
 
