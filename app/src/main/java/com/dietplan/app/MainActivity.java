@@ -28,13 +28,17 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.GoogleAuthProvider;
 import com.google.firebase.firestore.DocumentReference;
-import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.MetadataChanges;
 
 import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -65,6 +69,13 @@ public class MainActivity extends Activity {
         setContentView(web);
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl("file:///android_asset/index.html");
+    }
+
+    /** Send any pending save right away when the app goes to the background. */
+    @Override
+    protected void onPause() {
+        if (web != null) web.evaluateJavascript("window.flushNow&&flushNow()", null);
+        super.onPause();
     }
 
     @Override
@@ -118,15 +129,33 @@ public class MainActivity extends Activity {
         });
     }
 
-    /** Asks Firestore for the latest app version; the page shows a button if it is newer than this install. */
+    /** The latest version is published as releases/latest.json in the GitHub repo, so checking costs no Firestore read.
+     *  The page shows a download button if it is newer than this install. */
+    private static final String LATEST = "https://raw.githubusercontent.com/Fares3993/diet-plan-app/main/releases/latest.json";
     private void checkUpdate() {
-        db.document("app/version").get().addOnSuccessListener(snap -> {
-            if (!snap.exists()) return;
-            Long code = snap.getLong("code");
-            String url = snap.getString("url");
-            js("onVersion(" + (code == null ? 0 : code) + "," + q(url) + "," + q(snap.getString("notes")) + "," + BuildConfig.VERSION_CODE + ")");
-            if (code != null && url != null && code > BuildConfig.VERSION_CODE)
-                js("onUpdate(" + q(url) + "," + q(snap.getString("notes")) + ")");
+        bg.execute(() -> {
+            HttpURLConnection c = null;
+            try {
+                c = (HttpURLConnection) new URL(LATEST + "?t=" + System.currentTimeMillis() / 300000).openConnection();
+                c.setConnectTimeout(8000);
+                c.setReadTimeout(8000);
+                if (c.getResponseCode() != 200) return;
+                StringBuilder b = new StringBuilder();
+                try (BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = r.readLine()) != null) b.append(line);
+                }
+                JSONObject o = new JSONObject(b.toString());
+                long code = o.optLong("code", 0);
+                String url = o.optString("url", null);
+                String notes = o.isNull("notes") ? null : o.optString("notes", null);
+                if (code > BuildConfig.VERSION_CODE && url != null)
+                    js("onUpdate(" + q(url) + "," + q(notes) + ")");
+            } catch (Exception ignored) {
+                // offline or GitHub unreachable: try again next time the app opens
+            } finally {
+                if (c != null) c.disconnect();
+            }
         });
     }
 
@@ -203,33 +232,13 @@ public class MainActivity extends Activity {
             db.document("shared/catalog").set(d).addOnSuccessListener(v -> js("onSharedSaved()"));
         }
 
-        /** Admin only: publishes a new APK link and raises app/version.code by one, in one transaction. */
+        /** Meal/water reminder settings; asks for the notification permission the first time one is switched on. */
         @JavascriptInterface
-        public void publishUpdate(String url, String notes) {
-            FirebaseUser u = auth.getCurrentUser();
-            if (!isAdmin(u)) return;
-            DocumentReference ref = db.document("app/version");
-            db.runTransaction(tr -> {
-                DocumentSnapshot cur = tr.get(ref);
-                Long c = cur.exists() ? cur.getLong("code") : null;
-                if (url.equals(cur.getString("url")))
-                    throw new FirebaseFirestoreException("same", FirebaseFirestoreException.Code.ABORTED);
-                long next = (c == null ? BuildConfig.VERSION_CODE : c) + 1;
-                Map<String, Object> d = new HashMap<>();
-                d.put("code", next);
-                d.put("url", url);
-                d.put("notes", notes == null || notes.isEmpty() ? null : notes);
-                tr.set(ref, d);
-                return next;
-            }).addOnSuccessListener(next -> {
-                js("onPublished(" + next + ")");
-                checkUpdate();
-            }).addOnFailureListener(e -> {
-                String m = e.getMessage() != null && e.getMessage().contains("same") ? "اللينك ده متنشر قبل كده."
-                        : e.getMessage() != null && e.getMessage().contains("PERMISSION") ? "Firestore رافض. لازم تحدّث الرولز الأول."
-                        : "النشر ما نجحش. اتأكد إنك متصل بالنت.";
-                js("onPublishError(" + q(m) + ")");
-            });
+        public void setReminders(String json) {
+            ReminderReceiver.save(MainActivity.this, json);
+            if (json.contains("true") && android.os.Build.VERSION.SDK_INT >= 33
+                    && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                runOnUiThread(() -> requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 7));
         }
 
         @JavascriptInterface
