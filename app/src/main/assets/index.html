@@ -87,6 +87,10 @@ details>summary{list-style:none}details>summary::-webkit-details-marker{display:
 .vals b{display:block;font-size:.95rem}.vals small{font-size:.7rem;display:flex;gap:4px;align-items:center;justify-content:center}
 .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
 .gh{margin:14px 4px 8px;font-size:.9rem;font-weight:800;color:var(--dim)}
+#sgadd:disabled,#rmadd:disabled{opacity:.45}
+.rec{background:var(--field);border-radius:12px;padding:8px 12px;margin:8px 0}.rec summary{cursor:pointer;font-weight:700;font-size:.85rem;color:var(--ink)}.rec ol{margin:8px 0 2px;padding-inline-start:20px;font-size:.84rem;line-height:1.7;color:var(--ink)}.rec textarea{width:100%;margin-top:8px;resize:vertical;font:inherit;font-size:.85rem}.rmc{border-bottom:0}
+.rmc{display:flex;gap:10px;align-items:flex-start;padding:11px 2px;border-bottom:1px solid var(--line,rgba(0,0,0,.06))}.rmc label{flex:1;display:flex;gap:10px;align-items:flex-start}.rmc .ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center}.rmc .tx{display:flex;flex-direction:column;gap:3px;min-width:0}.rmc small{font-size:.74rem;color:var(--dim)}.rmc .tg{display:flex;flex-wrap:wrap;gap:4px}.rmc .tg span{font-size:.7rem;background:rgba(16,170,120,.12);color:var(--acc,#0e8f63);border-radius:20px;padding:1px 8px}.rmc .x{background:none;border:0;font-size:1.05rem;color:var(--dim);padding:4px 8px}#rmt,#rmg{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}#rmt button,#rmg button{flex:none;border:0;border-radius:20px;padding:6px 12px;background:var(--field);color:var(--ink);font:inherit;font-size:.82rem}#rmt button.on,#rmg button.on{background:var(--acc,#10aa78);color:#fff}
+.sgr{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line,rgba(0,0,0,.06))}.sgr label{flex:1;display:flex;gap:10px;align-items:center}.sgr span{display:flex;flex-direction:column}.sgr small{font-size:.74rem;color:var(--dim)}.sgr .x{background:none;border:0;font-size:1.05rem;color:var(--dim);padding:4px 8px}
 .gh.cg{display:flex;align-items:center;gap:8px;background:var(--field);border-radius:12px;padding:9px 12px;margin:8px 0;color:var(--ink);cursor:pointer;user-select:none}.cg b{font-size:.95rem}.cg .cv{color:var(--dim);font-size:.8rem;transition:transform .2s;display:inline-block}.cg.shut .cv{transform:rotate(90deg)}.cg .cnt{margin-inline-start:auto;background:var(--card);border-radius:10px;padding:0 10px;font-size:.78rem;color:var(--dim);font-weight:700}
 .ing .per{font-size:.74rem;color:var(--dim)}
 
@@ -215,6 +219,7 @@ html.dark .cwmode.bulk{background:#24264A;color:#A5B4FC}
 <div id="pm">
  <div class="ptitle"><h2>الوجبات</h2><button class="btn main" id="addm">+ وجبة جديدة</button></div>
  <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="in" id="mq" type="search" placeholder="دوّر بالوصف أو صنف في الوجبة…" aria-label="بحث في الوجبات"></div>
+ <button class="btn soft" id="rmb" hidden style="width:100%;margin-top:10px">📋 وجبات جاهزة · لكل أنواع الدايت</button>
  <div id="mlist"></div>
 </div>
 
@@ -223,6 +228,7 @@ html.dark .cwmode.bulk{background:#24264A;color:#A5B4FC}
  <div class="ptitle"><h2>الأصناف</h2><div style="display:flex;gap:8px"><button class="btn soft" id="newc">+ تصنيف</button><button class="btn main" id="new">+ صنف</button></div></div>
  <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="in" id="q" type="search" placeholder="دوّر على صنف…" aria-label="بحث"></div>
  <div class="search" style="margin-top:8px"><select id="sort" class="in" aria-label="ترتيب" style="width:100%;border:0;background:transparent;font:inherit;color:inherit;outline:none"><option value="n">ترتيب: الاسم (أ - ي)</option><option value="0">ترتيب: السعرات (الأعلى)</option><option value="1">ترتيب: البروتين (الأعلى)</option><option value="2">ترتيب: الكارب (الأعلى)</option><option value="3">ترتيب: الدهون (الأعلى)</option></select></div>
+<button class="btn soft" id="sugb" hidden style="width:100%;margin-top:10px">💡 أصناف مقترحة · ضيفها للكل بضغطة</button>
 <div id="chips"></div><div id="ilist"></div>
 </div>
 
@@ -300,8 +306,18 @@ html.dark .cwmode.bulk{background:#24264A;color:#A5B4FC}
   <button class="btn main" id="tgsave">حفظ</button><button class="btn" id="tgc">إلغاء</button>
  </div></dialog>
 
+<dialog id="sgdlg"><div class="grab"></div><h2>💡 أصناف مقترحة</h2><small>الأرقام لكل 100 جم. علّم على اللي عايزه ودوس إضافة، وهيتنشر لكل اليوزرز.</small>
+ <div class="search" style="margin-top:10px"><input class="in" id="sgq" type="search" placeholder="دوّر في المقترحات…"></div>
+ <div id="sgl" style="max-height:55vh;overflow:auto;margin-top:8px"></div>
+ <div class="form" style="margin-top:12px"><button class="btn main" id="sgadd" disabled>إضافة</button><button class="btn soft" id="sgx">إغلاق</button></div>
+ <button class="btn" id="sgun" hidden style="width:100%;margin-top:8px;font-size:.85rem"></button></dialog>
+<dialog id="rmdlg"><div class="grab"></div><h2>📋 وجبات جاهزة</h2><small>كل وجبة بأصنافها وكمياتها. علّم على اللي عايزها ودوس إضافة، وهتتنشر للكل. الأصناف اللي مش موجودة هتتضاف لوحدها.</small>
+ <div class="chips" id="rmt" style="margin-top:10px"></div><div class="chips" id="rmg"></div>
+ <div id="rml" style="max-height:52vh;overflow:auto;margin-top:6px"></div>
+ <div class="form" style="margin-top:12px"><button class="btn main" id="rmadd" disabled>إضافة</button><button class="btn soft" id="rmx">إغلاق</button></div>
+ <button class="btn" id="rmun" hidden style="width:100%;margin-top:8px;font-size:.85rem"></button></dialog>
 <dialog id="mdlg"><div class="grab"></div><h2>نوع الوجبة</h2>
- <div class="form" style="margin-top:12px"><button class="btn" data-new="0">🍳 فطار</button><button class="btn" data-new="1">🥗 غدا</button><button class="btn" data-new="2">🍲 عشا</button><button class="btn" data-new="3">🍎 سناك</button><button class="btn w2" id="mx">إلغاء</button></div></dialog>
+ <div class="form" style="margin-top:12px"><button class="btn" data-new="0">🍳 فطار</button><button class="btn" data-new="1">🥗 غدا</button><button class="btn" data-new="2">🍲 عشا</button><button class="btn" data-new="3">🍎 سناك</button><button class="btn" data-new="4">🥣 صوص</button><button class="btn" data-new="5">🥤 مشروب</button><button class="btn" data-new="6">🍰 حلو دايت</button><button class="btn w2" id="mx">إلغاء</button></div></dialog>
 <datalist id="kinds"><option value="هاي بروتين"><option value="هاي كارب"><option value="لو كارب"><option value="متوازنة"></datalist>
 
 <dialog id="cdlg"><div class="grab"></div><h2>تصنيف جديد</h2>
@@ -344,8 +360,8 @@ html.dark .cwmode.bulk{background:#24264A;color:#A5B4FC}
  </div></dialog>
 
 <script>
-const $=id=>document.getElementById(id),MEALS=['فطار','غدا','عشا','سناك'];
-const MICON=['🍳','🥗','🍲','🍎'],MBG=['rgba(245,165,36,.16)','rgba(59,130,246,.14)','rgba(139,92,246,.14)','rgba(240,106,78,.14)'];
+const $=id=>document.getElementById(id),MEALS=['فطار','غدا','عشا','سناك','صوص','مشروب','حلو دايت'];
+const MICON=['🍳','🥗','🍲','🍎','🥣','🥤','🍰'],MBG=['rgba(245,165,36,.16)','rgba(59,130,246,.14)','rgba(139,92,246,.14)','rgba(240,106,78,.14)','rgba(220,38,38,.12)','rgba(14,165,233,.14)','rgba(236,72,153,.13)'];
 const LBL=['السعرات','البروتين (جم)','الكارب (جم)','الدهون (جم)'],NM=['سعرات','بروتين','كارب','دهون'],UN=['سعر','جم','جم','جم'];
 const MCOL=['var(--g)','var(--pro)','var(--carb)','var(--fat)'];
 const esc=s=>String(s).replace(/[&<>"]/g,m=>'&#'+m.charCodeAt(0)+';');
@@ -363,7 +379,8 @@ function fix(S){
  if(!S.mid){S.mid=S.meals.map((_,i)=>i+1);S.nm=S.meals.length+1}
  if(!S.day)S.day=[];
  if(!S.labels)S.labels=[];
- S.names=S.names||[];S.desc=S.desc||[];
+ S.names=S.names||[];S.desc=S.desc||[];S.rec=S.rec||[];
+ ['types','mid','labels','names','desc','rec'].forEach(k=>{if(S[k].length>S.meals.length)S[k].length=S.meals.length});while(S.types.length<S.meals.length)S.types.push(0);
  if(!S.target)S.target=[0,0,0,0];
  S.diets=S.diets||[];S.dn=S.dn||1;
  if(S.act===undefined)S.act=null;
@@ -433,11 +450,11 @@ function autoPublish(){let ch=false;
  S.meals.forEach((m,i)=>{if(m.priv)return;const ids=Object.keys(m).filter(k=>k!=='pub'&&k!=='priv');
   if(!ids.length||ids.some(k=>!SH.items.some(x=>String(x.id)===k)))return;
   if(!m.pub)m.pub='m'+(SH.nm++);const w={};ids.forEach(k=>w[k]=m[k]);
-  sync(SH.meals,m.pub,{id:m.pub,type:S.types[i],label:S.labels[i]||'',desc:S.desc[i]||'',m:w})});
+  sync(SH.meals,m.pub,{id:m.pub,type:S.types[i],label:S.labels[i]||'',desc:S.desc[i]||'',...(S.rec[i]?{rec:S.rec[i]}:{}),m:w})});
  if(ch){pushShared();keep()}
 }
 function removeMeal(i){const pid=S.meals[i].pub;if(pid){SH.meals=SH.meals.filter(x=>x.id!==pid);pushShared()}
- S.meals.splice(i,1);S.types.splice(i,1);S.day=S.day.filter(x=>x!==S.mid[i]);S.mid.splice(i,1);S.labels.splice(i,1);S.names.splice(i,1);S.desc.splice(i,1);ex.clear();gone=open=-1;store()}
+ S.meals.splice(i,1);S.types.splice(i,1);S.day=S.day.filter(x=>x!==S.mid[i]);S.mid.splice(i,1);S.labels.splice(i,1);S.names.splice(i,1);S.desc.splice(i,1);S.rec.splice(i,1);ex.clear();gone=open=-1;store()}
 const tk=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 /* the day starts at 5 AM: before 5 it still counts as yesterday */
 const lk=(d=new Date())=>tk(new Date(d.getTime()-5*3600e3));
@@ -499,7 +516,7 @@ function mergeGuest(){const g=pendGuest;pendGuest=null;if(!g||S===pendRef){pendR
  S.next=Math.max(S.next||1008,...S.items.map(i=>+i.id+1));const map={};
  g.items.forEach(it=>{const nid=S.next++;map[it.id]=nid;S.items.push({...it,id:nid})});
  (g.cats||[]).forEach(c=>{if(!S.cats.includes(c))S.cats.push(c)});
- g.meals.forEach((m,i)=>{const nm={};Object.keys(m).forEach(k=>{if(k!=='pub')nm[map[k]||k]=m[k]});S.meals.push(nm);S.types.push(g.types[i]??0);S.mid.push(S.nm++);S.labels.push(g.labels[i]||'');S.names.push(g.names[i]||'');S.desc.push(g.desc[i]||'')});
+ g.meals.forEach((m,i)=>{const nm={};Object.keys(m).forEach(k=>{if(k!=='pub')nm[map[k]||k]=m[k]});S.meals.push(nm);S.types.push(g.types[i]??0);S.mid.push(S.nm++);S.labels.push(g.labels[i]||'');S.names.push(g.names[i]||'');S.desc.push(g.desc[i]||'');S.rec[S.meals.length-1]=(g.rec&&g.rec[i])||''});
  (g.diets||[]).forEach(d=>{const {pub,...r}=d;S.diets.push({...r,id:S.dn++})});
  Object.keys(g.hist||{}).forEach(k=>{if(!S.hist[k]){S.hist[k]=g.hist[k];if(g.htg&&g.htg[k]){S.htg=S.htg||{};S.htg[k]=g.htg[k]}}});
  (g.body||[]).forEach(b=>{S.body=S.body||[];if(!S.body.some(x=>x.d===b.d))S.body.push(b)});
@@ -531,6 +548,7 @@ function hero(){const tg=target(),a=dayTotal(),T=tg.t;
   <div class="hs"><div><small>أكلت</small><b>${Math.round(a[0])}</b></div><div><small>الهدف</small><b>${t?Math.round(t):'—'}</b></div></div>`;
  $('macs').innerHTML=[1,2,3].map(j=>{const tv=T[j]||0,v=a[j],d=tv-v,ov=tv>0&&d<0;
   return `<div class="card mac" data-ov="${j}" style="cursor:pointer"><div class="ring">${ring(56,6,tv?v/tv:0,ov?'var(--bad)':MCOL[j],'var(--field)')}</div><b>${NM[j]}</b><small>${fmt(v)}${tv?' / '+fmt(tv):''} جم</small>${tv?`<small class="${ov?'ov':''}">${ov?'عديت بـ '+fmt(-d):'فاضل '+fmt(d)}</small>`:''}</div>`}).join('')}
+const recHTML=t=>t?`<details class="rec"><summary>👩‍🍳 طريقة التحضير</summary><ol>${String(t).split('\n').filter(x=>x.trim()).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`:'';
 function mealHead(i,kc){const a=kc;return `<span class="ic" style="background:${MBG[S.types[i]]}">${MICON[S.types[i]]}</span><span class="mt"><b>${MEALS[S.types[i]]}</b><span class="tag">${esc(S.labels[i]||'')}</span><small>${esc(S.desc[i]||'')||'&nbsp;'}</small></span>`}
 /* ---------- charts ---------- */
 const sd=k=>new Date(k+'T12:00:00').toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'short'});
@@ -615,7 +633,7 @@ function day(){
   const kc=`<span class="kc" id="dk${id}">${Math.round(a[0])} <small>سعر</small></span>`;
   const parts=`<small id="dl${id}">${line(a)}</small>`+(IT().filter(it=>m[it.id]!==undefined).map(it=>`<div class="ing"><span>${esc(it.n)}<small>${Math.round(sum({[it.id]:m[it.id]})[0])} سعر · ${line(sum({[it.id]:m[it.id]}))}</small></span><b>${m[it.id]} جم</b></div>`).join('')||'<small>الوجبة دي لسه فاضية.</small>');
   if(picking)return `<div class="card meal"><label class="mrow"><input type="checkbox" data-day="${id}" ${S.day.includes(id)?'checked':''}>${mealHead(i)}${kc}</label><details data-d="${id}" ${dx.has(id)?'open':''}><summary class="body" style="padding-top:0"><small class="link">المكونات <span class="chev">▾</span></small></summary><div class="body">${parts}</div></details></div>`;
-  return `<div class="card meal"><details data-d="${id}" ${dx.has(id)?'open':''}><summary class="mrow">${mealHead(i)}${kc}</summary><div class="body">${dayEd===id?`<small id="dl${id}">${line(a)}</small><input class="in" data-ds="${i}" placeholder="وصف الوجبة، مثلاً: فراخ ورز (اختياري)" value="${esc(S.desc[i]||'')}" style="margin-top:8px"><input class="in" data-msq="1" placeholder="دوّر باسم الصنف عشان تضيفه…" value="${esc(msq)}" style="margin:8px 0"><div id="xlst${i}">${mealList(i,true,'x')||'<small>مفيش أصناف بالاسم ده.</small>'}</div><p class="cwnote">التعديل بيتحفظ في الوجبة نفسها في صفحة الوجبات.</p><div class="acts"><button class="btn main" data-dedit="${id}">تم ✓</button></div>`:`${parts}<div class="acts"><button class="btn soft" data-dedit="${id}">✏️ عدّل الأصناف</button><button class="btn" data-un="${id}">شيل من اليوم</button></div>`}</div></details></div>`}).join('')
+  return `<div class="card meal"><details data-d="${id}" ${dx.has(id)?'open':''}><summary class="mrow">${mealHead(i)}${kc}</summary><div class="body">${dayEd===id?`<small id="dl${id}">${line(a)}</small><input class="in" data-ds="${i}" placeholder="وصف الوجبة، مثلاً: فراخ ورز (اختياري)" value="${esc(S.desc[i]||'')}" style="margin-top:8px"><input class="in" data-msq="1" placeholder="دوّر باسم الصنف عشان تضيفه…" value="${esc(msq)}" style="margin:8px 0"><div id="xlst${i}">${mealList(i,true,'x')||'<small>مفيش أصناف بالاسم ده.</small>'}</div><p class="cwnote">التعديل بيتحفظ في الوجبة نفسها في صفحة الوجبات.</p><div class="acts"><button class="btn main" data-dedit="${id}">تم ✓</button></div>`:`${parts}${recHTML(S.rec[i])}<div class="acts"><button class="btn soft" data-dedit="${id}">✏️ عدّل الأصناف</button><button class="btn" data-un="${id}">شيل من اليوم</button></div>`}</div></details></div>`}).join('')
   +quickCard()
   ||`<div class="card empty"><div>🍽️</div>لسه مفيش وجبات النهارده.<br><button class="link" onclick="$('pickd').click()">اختار وجبات اليوم</button></div>`;fillD()}
 $('pickd').onclick=()=>{picking=!picking;day()};
@@ -685,14 +703,15 @@ const norm=s=>s.replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي'
 function find(){const q=norm($('mq').value.trim());document.querySelectorAll('[data-s]').forEach(el=>{const i=+el.dataset.s,text=[MEALS[S.types[i]],S.desc[i],S.labels[i],...IT().filter(it=>S.meals[i][it.id]!==undefined).map(it=>it.n)].join(' ');el.hidden=!!q&&!norm(text).includes(q)})}
 $('mq').oninput=find;
 document.addEventListener('input',e=>{const i=e.target.dataset.l;if(i!==undefined){S.labels[i]=e.target.value;$('L'+i).textContent=e.target.value;store()}});
+document.addEventListener('input',e=>{const r=e.target.dataset.rc;if(r!==undefined){S.rec[r]=e.target.value;store();return}});
 document.addEventListener('input',e=>{const i=e.target.dataset.ds;if(i===undefined)return;S.desc[i]=e.target.value;const D=$('D'+i);if(D)D.innerHTML=esc(e.target.value)||'&nbsp;';store()});
 document.addEventListener('input',e=>{const d=e.target.dataset;if(d.g){S.meals[d.m][d.g]=Math.max(0,+e.target.value||0);store();totals()}});
 document.addEventListener('toggle',e=>{const d=e.target.dataset;
  if(d.d!==undefined){const id=+d.d;e.target.open?dx.add(id):dx.delete(id)}
  if(d.i!==undefined){const i=+d.i;e.target.open?ex.add(i):ex.delete(i)}},true);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(!b)return;const i=+b.dataset.cp,n=S.meals.length;const {pub,...rest}=S.meals[i];S.meals.push({...rest});S.types[n]=S.types[i];S.labels[n]=S.labels[i]||'';S.names[n]=(S.names[i]||MEALS[S.types[i]])+' (نسخة)';S.desc[n]=S.desc[i]||'';S.mid[n]=S.nm++;$('mq').value='';ex.clear();open=n;gone=-1;store();draw();$('ms'+n).scrollIntoView({block:'center'});toast('اتعملت نسخة من الوجبة')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(!b)return;const i=+b.dataset.cp,n=S.meals.length;const {pub,...rest}=S.meals[i];S.meals.push({...rest});S.types[n]=S.types[i];S.labels[n]=S.labels[i]||'';S.names[n]=(S.names[i]||MEALS[S.types[i]])+' (نسخة)';S.desc[n]=S.desc[i]||'';S.rec[n]=S.rec[i]||'';S.mid[n]=S.nm++;$('mq').value='';ex.clear();open=n;gone=-1;store();draw();$('ms'+n).scrollIntoView({block:'center'});toast('اتعملت نسخة من الوجبة')});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-new],[data-rm],[data-open],[data-chip]');if(!t)return;const d=t.dataset;
- if(d.new!==undefined){const fromDay=newFromDay;newFromDay=false;const id=S.nm++;S.types.push(+d.new);S.mid.push(id);S.meals.push(fromDay?{priv:1}:{});const n=S.meals.length-1;S.labels[n]=S.names[n]=S.desc[n]='';gone=-1;
+ if(d.new!==undefined){const fromDay=newFromDay;newFromDay=false;const id=S.nm++;S.types.push(+d.new);S.mid.push(id);S.meals.push(fromDay?{priv:1}:{});const n=S.meals.length-1;S.labels[n]=S.names[n]=S.desc[n]=S.rec[n]='';gone=-1;
   if(fromDay){S.day.push(id);dayEd=id;dx.add(id);msq='';store();draw();$('mdlg').close();requestAnimationFrame(()=>{const c=document.querySelector(`#dlist [data-d="${id}"]`);if(c)c.scrollIntoView({block:'start'})});toast('اتعملت في وجباتي ✓ ضيف أصنافها')}
   else{open=n;store();draw();$('mdlg').close();$('ms'+open).scrollIntoView({block:'center'})}}
  if(d.rm!==undefined){const i=+d.rm;if(gone!==i)gone=i;else removeMeal(i);draw()}
@@ -714,16 +733,16 @@ $('mx').onclick=()=>$('mdlg').close();
 function sharedMealsHTML(){const mineM=isAdmin()?new Set(S.meals.map(m=>m.pub).filter(Boolean)):new Set();const shM=SH.meals.filter(sm=>!mineM.has(sm.id));if(!shM.length)return '';
  return `<div class="gh">وجبات عامة من الأدمن</div>`+shM.map(sm=>{const a=sum(sm.m);
   const rows=Object.keys(sm.m).map(k=>{const it=IT().find(x=>String(x.id)===k);return it?`<div class="ing"><span>${esc(it.n)}</span><b>${sm.m[k]} جم</b></div>`:''}).join('');
-  return `<div class="card meal" data-shm="${sm.id}"><div class="mrow" data-shopen="${sm.id}" style="cursor:pointer"><span class="ic" style="background:${MBG[sm.type]}">${MICON[sm.type]}</span><span class="mt"><b>${MEALS[sm.type]}</b>${sm.label?`<span class="tag">${esc(sm.label)}</span>`:''}<small>${esc(sm.desc||'')||'&nbsp;'}</small></span><span class="kc">${Math.round(a[0])} <small>سعر</small></span></div>${shOpen===sm.id?`<div class="body"><small>${line(a)}</small>${rows}<div class="acts"><button class="btn main" data-cpm="${sm.id}">+ ضيفها لوجباتي</button>${isAdmin()?`<button class="btn danger" data-unm="${sm.id}">${armSh===sm.id?'متأكد؟':'إزالة من العام'}</button>`:''}</div></div>`:''}</div>`}).join('')
+  return `<div class="card meal" data-shm="${sm.id}"><div class="mrow" data-shopen="${sm.id}" style="cursor:pointer"><span class="ic" style="background:${MBG[sm.type]}">${MICON[sm.type]}</span><span class="mt"><b>${MEALS[sm.type]}</b>${sm.label?`<span class="tag">${esc(sm.label)}</span>`:''}<small>${esc(sm.desc||'')||'&nbsp;'}</small></span><span class="kc">${Math.round(a[0])} <small>سعر</small></span></div>${shOpen===sm.id?`<div class="body"><small>${line(a)}</small>${rows}${recHTML(sm.rec)}<div class="acts"><button class="btn main" data-cpm="${sm.id}">+ ضيفها لوجباتي</button>${isAdmin()?`<button class="btn danger" data-unm="${sm.id}">${armSh===sm.id?'متأكد؟':'إزالة من العام'}</button>`:''}</div></div>`:''}</div>`}).join('')
  +`<div class="gh">وجباتي</div>`}
 function publishMeal(i){if(!isAdmin())return;const m=S.meals[i];const ids=Object.keys(m).filter(k=>k!=='pub'&&k!=='priv');
  if(!ids.length){toast('ضيف أصناف للوجبة الأول');return}
  if(ids.some(k=>S.items.some(x=>String(x.id)===k))){toast('الوجبة فيها أصناف مش عامة. عمّم الأصناف دي الأول من صفحة الأصناف');return}
  const id=m.pub||('m'+(SH.nm++));const w={};ids.forEach(k=>w[k]=m[k]);
- const entry={id,type:S.types[i],label:S.labels[i]||'',desc:S.desc[i]||'',m:w};
+ const entry={id,type:S.types[i],label:S.labels[i]||'',desc:S.desc[i]||'',...(S.rec[i]?{rec:S.rec[i]}:{}),m:w};
  const j=SH.meals.findIndex(x=>x.id===id);if(j>=0)SH.meals[j]=entry;else SH.meals.push(entry);
  m.pub=id;store();pushShared();draw();toast('الوجبة اتنشرت للكل ✓')}
-function copyMeal(sm){S.meals.push({...sm.m});S.types.push(sm.type);S.mid.push(S.nm++);S.labels.push(sm.label||'');S.desc.push(sm.desc||'');S.names.push('');
+function copyMeal(sm){S.meals.push({...sm.m});S.types.push(sm.type);S.mid.push(S.nm++);S.labels.push(sm.label||'');S.desc.push(sm.desc||'');S.names.push('');S.rec[S.meals.length-1]=sm.rec||'';
  const n=S.meals.length-1;S.meals[n].pub=sm.id;open=n;gone=-1;store();draw();toast('اتضافت لوجباتك ✓');$('ms'+n).scrollIntoView({block:'center'})}
 document.addEventListener('input',e=>{if(e.target.dataset.msq===undefined)return;msq=e.target.value;document.querySelectorAll('[id^="mlst"]').forEach(el=>{el.innerHTML=mealList(+el.id.slice(4))||'<small>مفيش أصناف بالاسم ده.</small>'});document.querySelectorAll('[id^="xlst"]').forEach(el=>{el.innerHTML=mealList(+el.id.slice(4),true,'x')||'<small>مفيش أصناف بالاسم ده.</small>'})});
 document.addEventListener('click',e=>{const mg=e.target.closest('.gh[data-mcat]');if(mg){const c=mg.dataset.mcat;collapsedMeal.has(c)?collapsedMeal.delete(c):collapsedMeal.add(c);draw();return}
@@ -746,6 +765,7 @@ function draw(){
    <div class="body"><small id="ml${i}"></small>
     <input class="in" data-ds="${i}" placeholder="وصف الوجبة (اختياري)" aria-label="وصف الوجبة" value="${esc(S.desc[i]||'')}">
     <input class="in" data-l="${i}" list="kinds" aria-label="نوع الوجبة" placeholder="نوع الوجبة، مثلًا: هاي بروتين" value="${esc(S.labels[i]||'')}">
+    ${recHTML(S.rec[i])}<details class="rec"><summary>✏️ ${S.rec[i]?'عدّل طريقة التحضير':'ضيف طريقة تحضير'}</summary><textarea class="in" data-rc="${i}" rows="5" placeholder="كل خطوة في سطر">${esc(S.rec[i]||'')}</textarea></details>
     ${adm?`<label class="cwtog" style="margin:2px 0 8px"><input type="checkbox" data-priv="${i}" ${m.priv?'':'checked'}><span><b>🌍 تظهر للكل</b><small>${m.priv?'دلوقتي في وجباتي بس، محدش غيرك شايفها':'كل اليوزرز شايفينها في الوجبات العامة'}</small></span></label>`:''}
     <div class="acts"><button class="btn ${open===i?'main':'soft'}" data-open="${i}">${open===i?'تم ✓':'اختار الأكل'}</button><button class="btn" data-cp="${i}">نسخ</button><button class="btn danger" data-rm="${i}">${gone===i?'متأكد؟':'حذف'}</button></div>
     ${open===i?`<input class="in" data-msq="1" placeholder="دوّر باسم الصنف…" value="${esc(msq)}" style="margin-bottom:8px">`:''}<div id="mlst${i}">${mealList(i)||(open===i?'<small>مفيش أصناف بالاسم ده.</small>':'<small>دوس "اختار الأكل" وضيف أصناف للوجبة.</small>')}</div></div></details></div>`}).join('')||`<div class="card empty"><div>🍽️</div>لسه مفيش وجبات. دوس "+ وجبة جديدة".</div>`;
@@ -757,10 +777,55 @@ function sortCmp(a,b){const k=$('sort').value;if(k==='n')return a.n.localeCompar
 $('sort').onchange=()=>list();
 function list(){
  const q=$('q').value.trim();
+ $('sugb').hidden=!isAdmin();$('rmb').hidden=!isAdmin();
  $('chips').innerHTML=['',...CATS(),...(IT().some(it=>cat(it)==='أخرى')?['أخرى']:[])].map(c=>`<button data-chip="${esc(c)}" class="${filt===c?'on':''}">${esc(c||'الكل')}</button>`).join('');
  const shown=IT().filter(it=>(!filt||cat(it)===filt)&&it.n.includes(q)).sort(sortCmp);
  $('ilist').innerHTML=group(shown,it=>`<div class="card item" data-card="${it.id}"><div class="nm"><b>${esc(it.n)}</b>${it.sh?'<span class="tag">عام</span>':''}<small>لكل 100 جم${it.t?' · '+esc(it.t):''}</small></div><div class="vals">${NM.map((l,i)=>`<div><b>${it.v[i]}</b><small><span class="dot" style="background:${MCOL[i]}"></span>${l}</small></div>`).join('')}</div></div>`,!filt&&!q,q?new Set():collapsedCat)||`<div class="card empty"><div>🥕</div>مفيش أصناف هنا. دوس "+ صنف".</div>`}
 $('q').oninput=list;
+const SGURL='https://raw.githubusercontent.com/Fares3993/diet-plan-app/main/data/suggest.json';
+let SG=null,sgSel=new Set();const sgHide=()=>JSON.parse(localStorage.getItem('sgHide')||'[]');
+const sgKey=s=>String(s).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();
+async function sgLoad(){try{const r=await fetch(SGURL+'?t='+Math.floor(Date.now()/3e5),{cache:'no-store'});if(!r.ok)throw 0;SG=await r.json();localStorage.setItem('sgCache',JSON.stringify(SG))}catch(e){SG=JSON.parse(localStorage.getItem('sgCache')||'null')}}
+function sgList(){const box=$('sgl');if(!SG){box.innerHTML='<small>محتاج إنترنت أول مرة عشان تجيب المقترحات.</small>';return}
+ const have=new Set(IT().map(x=>sgKey(x.n))),hid=sgHide(),q=sgKey($('sgq').value);
+ const rows=SG.filter(x=>!have.has(sgKey(x.n))&&!hid.includes(x.n)&&(!q||sgKey(x.n).includes(q)));
+ const byG={};rows.forEach(x=>(byG[x.g]=byG[x.g]||[]).push(x));
+ box.innerHTML=Object.keys(byG).map(g=>`<div class="gh">${esc(g)} <small style="display:inline">(${byG[g].length})</small></div>`+byG[g].map(x=>`<div class="sgr"><label><input type="checkbox" data-sg="${esc(x.n)}" ${sgSel.has(x.n)?'checked':''}><span><b>${esc(x.n)}</b><small>${x.v[0]} سعر · بروتين ${x.v[1]} · كارب ${x.v[2]} · دهون ${x.v[3]}</small></span></label><button class="x" data-sgh="${esc(x.n)}" title="شيله من الليست">✕</button></div>`).join('')).join('')||'<small>مفيش مقترحات جديدة، كله اتضاف ✓</small>';
+ const n=[...sgSel].filter(k=>rows.some(x=>x.n===k)).length;$('sgadd').disabled=!n;$('sgadd').textContent=n?`إضافة ${n} صنف`:'إضافة';
+ $('sgun').hidden=!hid.length;$('sgun').textContent=`رجّع اللي شلته (${hid.length})`}
+$('sugb').onclick=async()=>{sgSel.clear();$('sgq').value='';$('sgl').innerHTML='<small>بيحمّل…</small>';$('sgdlg').showModal();await sgLoad();sgList()};
+$('sgq').oninput=sgList;
+const RMURL='https://raw.githubusercontent.com/Fares3993/diet-plan-app/main/data/meals.json';
+let RM=null,rmSel=new Set(),rmT=-1,rmG='';const rmHide=()=>JSON.parse(localStorage.getItem('rmHide')||'[]');
+async function rmLoad(){try{const r=await fetch(RMURL+'?t='+Math.floor(Date.now()/3e5),{cache:'no-store'});if(!r.ok)throw 0;RM=await r.json();localStorage.setItem('rmCache',JSON.stringify(RM))}catch(e){RM=JSON.parse(localStorage.getItem('rmCache')||'null')}}
+const rmTot=m=>[0,1,2,3].map(i=>Math.round(m.it.reduce((a,x)=>a+x.v[i]*x.w/100,0)));
+function rmList(){const box=$('rml');if(!RM){box.innerHTML='<small>محتاج إنترنت أول مرة عشان تجيب الوجبات.</small>';return}
+ const have=new Set(S.desc.map(sgKey)),hid=rmHide(),pool=RM.filter(m=>!have.has(sgKey(m.d))&&!hid.includes(m.d));
+ const tags=[...new Set(RM.flatMap(m=>m.tags))];
+ $('rmt').innerHTML=[-1,0,1,2,3,4,5,6].map(t=>`<button data-rmt="${t}" class="${rmT===t?'on':''}">${t<0?'كل الوجبات':MICON[t]+' '+MEALS[t]}</button>`).join('');
+ $('rmg').innerHTML=['',...tags].map(g=>`<button data-rmg="${esc(g)}" class="${rmG===g?'on':''}">${esc(g||'كل الأنظمة')}</button>`).join('');
+ const rows=pool.filter(m=>(rmT<0||m.t===rmT)&&(!rmG||m.tags.includes(rmG)));
+ box.innerHTML=rows.map(m=>{const a=rmTot(m);return `<div class="rmc"><label><input type="checkbox" data-rm="${esc(m.d)}" ${rmSel.has(m.d)?'checked':''} style="margin-top:10px"><span class="ic" style="background:${MBG[m.t]}">${MICON[m.t]}</span><span class="tx"><b>${esc(m.d)}</b><span class="tg">${m.tags.map(g=>`<span>${esc(g)}</span>`).join('')}</span><small><b>${a[0]} سعر</b> · بروتين ${a[1]} · كارب ${a[2]} · دهون ${a[3]}</small><small>${m.it.map(x=>esc(x.n)+' '+x.w+' جم').join(' · ')}</small></span></label><button class="x" data-rmh="${esc(m.d)}" title="شيلها من الليست">✕</button></div>${m.r?`<div style="padding:0 2px 8px">${recHTML(m.r.join('\n'))}</div>`:''}`}).join('')||'<small>مفيش وجبات هنا.</small>';
+ const n=[...rmSel].filter(k=>pool.some(m=>m.d===k)).length;$('rmadd').disabled=!n;$('rmadd').textContent=n?`إضافة ${n} وجبة`:'إضافة';
+ $('rmun').hidden=!hid.length;$('rmun').textContent=`رجّع اللي شلته (${hid.length})`}
+$('rmb').onclick=async()=>{rmSel.clear();rmT=-1;rmG='';$('rml').innerHTML='<small>بيحمّل…</small>';$('rmdlg').showModal();await rmLoad();rmList()};
+$('rmx').onclick=()=>$('rmdlg').close();$('rmun').onclick=()=>{localStorage.removeItem('rmHide');rmList()};
+$('rmdlg').addEventListener('click',e=>{const t=e.target.closest('[data-rmt],[data-rmg],[data-rmh]');if(!t)return;const d=t.dataset;
+ if(d.rmt!==undefined)rmT=+d.rmt;if(d.rmg!==undefined)rmG=d.rmg;if(d.rmh!==undefined){const h=rmHide();h.push(d.rmh);localStorage.setItem('rmHide',JSON.stringify(h));rmSel.delete(d.rmh)}rmList()});
+$('rml').addEventListener('change',e=>{const n=e.target.dataset.rm;if(n===undefined)return;e.target.checked?rmSel.add(n):rmSel.delete(n);rmList()});
+$('rmadd').onclick=()=>{if(!isAdmin()||!RM)return;const have=new Set(S.desc.map(sgKey));let n=0,ni=0;
+ RM.filter(m=>rmSel.has(m.d)&&!have.has(sgKey(m.d))).forEach(m=>{const meal={};
+  m.it.forEach(x=>{let it=IT().find(y=>sgKey(y.n)===sgKey(x.n));
+   if(!it){if(x.g!=='أخرى'&&!CATS().includes(x.g))S.cats.push(x.g);it={id:SH.next++,g:x.g,n:x.n,v:x.v.slice(0,4),t:'',sh:1};SH.items.push(it);ni++}
+   meal[it.id]=(meal[it.id]||0)+x.w});
+  const k=S.meals.length;S.meals.push(meal);S.types[k]=m.t;S.mid[k]=S.nm++;S.labels[k]=m.tags.slice(0,2).join(' · ');S.names[k]='';S.desc[k]=m.d;S.rec[k]=(m.r||[]).join('\n');n++});
+ rmSel.clear();store();pushShared();draw();rmList();if(n)toast(`اتضاف ${n} وجبة${ni?` و${ni} صنف جديد`:''} واتنشروا للكل ✓`)};$('sgx').onclick=()=>$('sgdlg').close();
+$('sgun').onclick=()=>{localStorage.removeItem('sgHide');sgList()};
+$('sgl').addEventListener('change',e=>{const n=e.target.dataset.sg;if(n===undefined)return;e.target.checked?sgSel.add(n):sgSel.delete(n);sgList()});
+$('sgl').addEventListener('click',e=>{const b=e.target.closest('[data-sgh]');if(!b)return;const h=sgHide();h.push(b.dataset.sgh);localStorage.setItem('sgHide',JSON.stringify(h));sgSel.delete(b.dataset.sgh);sgList()});
+$('sgadd').onclick=()=>{if(!isAdmin()||!SG)return;const have=new Set(IT().map(x=>sgKey(x.n)));let n=0;
+ SG.filter(x=>sgSel.has(x.n)&&!have.has(sgKey(x.n))).forEach(x=>{if(x.g!=='أخرى'&&!CATS().includes(x.g))S.cats.push(x.g);SH.items.push({id:SH.next++,g:x.g,n:x.n,v:x.v.slice(0,4),t:'',sh:1});n++});
+ sgSel.clear();store();pushShared();draw();sgList();if(n)toast(`اتضاف ${n} صنف واتنشروا للكل ✓`)};
 function reset(){edit=0;['n','c','p','k','f','t'].forEach(k=>$(k).value='');$('save').textContent='إضافة الصنف';$('sh').checked=false}
 $('save').onclick=()=>{const n=$('n').value.trim();if(!n){$('msg').textContent='اكتب اسم الصنف الأول.';return}
  const data={g:$('g').value,n,v:['c','p','k','f'].map(k=>Math.max(0,+$(k).value||0)),t:$('t').value.trim()};
