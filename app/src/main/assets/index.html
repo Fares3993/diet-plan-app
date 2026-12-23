@@ -91,6 +91,7 @@ details>summary{list-style:none}details>summary::-webkit-details-marker{display:
 .rec{background:var(--field);border-radius:12px;padding:8px 12px;margin:8px 0}.rec summary{cursor:pointer;font-weight:700;font-size:.85rem;color:var(--ink)}.rec ol{margin:8px 0 2px;padding-inline-start:20px;font-size:.84rem;line-height:1.7;color:var(--ink)}.rec textarea{width:100%;margin-top:8px;resize:vertical;font:inherit;font-size:.85rem}.rmc{border-bottom:0}
 .rmc{display:flex;gap:10px;align-items:flex-start;padding:11px 2px;border-bottom:1px solid var(--line,rgba(0,0,0,.06))}.rmc label{flex:1;display:flex;gap:10px;align-items:flex-start}.rmc .ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center}.rmc .tx{display:flex;flex-direction:column;gap:3px;min-width:0}.rmc small{font-size:.74rem;color:var(--dim)}.rmc .tg{display:flex;flex-wrap:wrap;gap:4px}.rmc .tg span{font-size:.7rem;background:rgba(16,170,120,.12);color:var(--acc,#0e8f63);border-radius:20px;padding:1px 8px}.rmc .x{background:none;border:0;font-size:1.05rem;color:var(--dim);padding:4px 8px}#rmt,#rmg{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}#rmt button,#rmg button{flex:none;border:0;border-radius:20px;padding:6px 12px;background:var(--field);color:var(--ink);font:inherit;font-size:.82rem}#rmt button.on,#rmg button.on{background:var(--acc,#10aa78);color:#fff}
 .sgr{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line,rgba(0,0,0,.06))}.sgr label{flex:1;display:flex;gap:10px;align-items:center}.sgr span{display:flex;flex-direction:column}.sgr small{font-size:.74rem;color:var(--dim)}.sgr .x{background:none;border:0;font-size:1.05rem;color:var(--dim);padding:4px 8px}
+.gh.cg.has{box-shadow:inset 0 0 0 1.5px rgba(16,170,120,.45)}.cg.has .cnt{background:var(--acc,#10aa78);color:#fff}.cg .cpk{flex-basis:100%;font-size:.78rem;font-weight:500;color:var(--acc,#0e8f63);line-height:1.6;padding-inline-start:20px}
 .gh.cg{display:flex;align-items:center;gap:8px;background:var(--field);border-radius:12px;padding:9px 12px;margin:8px 0;color:var(--ink);cursor:pointer;user-select:none}.cg b{font-size:.95rem}.cg .cv{color:var(--dim);font-size:.8rem;transition:transform .2s;display:inline-block}.cg.shut .cv{transform:rotate(90deg)}.cg .cnt{margin-inline-start:auto;background:var(--card);border-radius:10px;padding:0 10px;font-size:.78rem;color:var(--dim);font-weight:700}
 .ing .per{font-size:.74rem;color:var(--dim)}
 
@@ -407,7 +408,8 @@ const IT=()=>S.items.concat(SH.items);
 const CATS=()=>[...S.cats,...(SH.cats||[]).filter(c=>c!=='أخرى'&&!S.cats.includes(c))];
 const cat=it=>CATS().includes(it.g)?it.g:'أخرى';
 let collapsedCat=new Set(),collapsedMeal=new Set(),msq='';
-const group=(arr,fn,all,C,attr='data-cat')=>[...CATS(),'أخرى'].map(c=>{const x=arr.filter(it=>cat(it)===c);const shut=!!C&&C.has(c);return x.length||(all&&c!=='أخرى')?(C?`<div class="gh cg${shut?' shut':''}" ${attr}="${esc(c)}"><span class="cv">▾</span><b>${esc(c)}</b><span class="cnt">${x.length}</span></div>`:`<div class="gh">${esc(c)} <small style="display:inline">(${x.length})</small></div>`)+(shut?'':x.map(fn).join('')):''}).join('');
+const shutAll=()=>{collapsedMeal=new Set([...CATS(),'أخرى'])};
+const group=(arr,fn,all,C,attr='data-cat',pk)=>[...CATS(),'أخرى'].map(c=>{const x=arr.filter(it=>cat(it)===c);const shut=!!C&&C.has(c);const ps=pk?x.filter(pk):[];return x.length||(all&&c!=='أخرى')?(C?`<div class="gh cg${shut?' shut':''}${ps.length?' has':''}" ${attr}="${esc(c)}"><span class="cv">▾</span><b>${esc(c)}</b><span class="cnt">${ps.length?'✓ '+ps.length:x.length}</span></div>`:`<div class="gh">${esc(c)} <small style="display:inline">(${x.length})</small></div>`)+(shut?ps.map(fn).join(''):x.map(fn).join('')):''}).join('');
 const order=()=>[...S.meals.keys()].sort((a,b)=>S.types[a]-S.types[b]);
 const dx=new Set(),ex=new Set();
 let picking=false,open=-1,edit=0,gone=-1,cur=0,armed2=false,filt='',sure=false,dOpen=null,dDel=false,dEdit=0,wEdit=null,guest=false;
@@ -628,7 +630,7 @@ function day(){
  const ae=document.activeElement;if(ae&&$('dlist').contains(ae)&&ae.tagName==='INPUT'&&ae.type!=='checkbox'){dayNums();return}
  $('pickd').textContent=picking?'تم ✓':'+ ضيف وجبة';$('nmday').hidden=picking;
  const yd=(S.yday||[]).filter(id=>S.mid.includes(id)),yq=Object.keys(S.yqk||{}).filter(k=>IT().some(it=>String(it.id)===k));
- $('rep').hidden=picking||!(yd.some(id=>!S.day.includes(id))||yq.some(k=>!(S.qk||{})[k]));
+ $('rep').hidden=true;
  $('dlist').innerHTML=order().filter(i=>picking||S.day.includes(S.mid[i])).map(i=>{const m=S.meals[i],a=sum(m),id=S.mid[i];
   const kc=`<span class="kc" id="dk${id}">${Math.round(a[0])} <small>سعر</small></span>`;
   const parts=`<small id="dl${id}">${line(a)}</small>`+(IT().filter(it=>m[it.id]!==undefined).map(it=>`<div class="ing"><span>${esc(it.n)}<small>${Math.round(sum({[it.id]:m[it.id]})[0])} سعر · ${line(sum({[it.id]:m[it.id]}))}</small></span><b>${m[it.id]} جم</b></div>`).join('')||'<small>الوجبة دي لسه فاضية.</small>');
@@ -643,7 +645,7 @@ $('rep').onclick=()=>{let n=0;(S.yday||[]).forEach(id=>{if(S.mid.includes(id)&&!
  store();totals();toast(n?'اتضاف '+n+' من أكل إمبارح ✓':'أكل إمبارح موجود النهارده خلاص')};
 document.addEventListener('change',e=>{const id=+e.target.dataset.day;if(id){S.day=S.day.filter(x=>x!==id);if(e.target.checked)S.day.push(id);store();totals()}});
 $('clr').onclick=()=>{if(!sure){sure=true;$('clr').textContent='اضغط تاني للتأكيد';return}sure=false;$('clr').textContent='مسح كل وجبات اليوم';S.day=[];store();totals()};
-document.addEventListener('click',e=>{const de=e.target.closest('[data-dedit]');if(de){const id=+de.dataset.dedit;dayEd=dayEd===id?null:id;msq='';dx.add(id);day();return}const b=e.target.closest('[data-un]');if(b){const id=+b.dataset.un;S.day=S.day.filter(x=>x!==id);store();totals()}});
+document.addEventListener('click',e=>{const de=e.target.closest('[data-dedit]');if(de){const id=+de.dataset.dedit;dayEd=dayEd===id?null:id;if(dayEd)shutAll();msq='';dx.add(id);day();return}const b=e.target.closest('[data-un]');if(b){const id=+b.dataset.un;S.day=S.day.filter(x=>x!==id);store();totals()}});
 
 rollDay();
 setInterval(()=>{if(rollDay())totals()},60000);
@@ -709,13 +711,13 @@ document.addEventListener('input',e=>{const d=e.target.dataset;if(d.g){S.meals[d
 document.addEventListener('toggle',e=>{const d=e.target.dataset;
  if(d.d!==undefined){const id=+d.d;e.target.open?dx.add(id):dx.delete(id)}
  if(d.i!==undefined){const i=+d.i;e.target.open?ex.add(i):ex.delete(i)}},true);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(!b)return;const i=+b.dataset.cp,n=S.meals.length;const {pub,...rest}=S.meals[i];S.meals.push({...rest});S.types[n]=S.types[i];S.labels[n]=S.labels[i]||'';S.names[n]=(S.names[i]||MEALS[S.types[i]])+' (نسخة)';S.desc[n]=S.desc[i]||'';S.rec[n]=S.rec[i]||'';S.mid[n]=S.nm++;$('mq').value='';ex.clear();open=n;gone=-1;store();draw();$('ms'+n).scrollIntoView({block:'center'});toast('اتعملت نسخة من الوجبة')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(!b)return;const i=+b.dataset.cp,n=S.meals.length;const {pub,...rest}=S.meals[i];S.meals.push({...rest});S.types[n]=S.types[i];S.labels[n]=S.labels[i]||'';S.names[n]=(S.names[i]||MEALS[S.types[i]])+' (نسخة)';S.desc[n]=S.desc[i]||'';S.rec[n]=S.rec[i]||'';S.mid[n]=S.nm++;$('mq').value='';ex.clear();open=n;shutAll();gone=-1;store();draw();$('ms'+n).scrollIntoView({block:'center'});toast('اتعملت نسخة من الوجبة')});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-new],[data-rm],[data-open],[data-chip]');if(!t)return;const d=t.dataset;
  if(d.new!==undefined){const fromDay=newFromDay;newFromDay=false;const id=S.nm++;S.types.push(+d.new);S.mid.push(id);S.meals.push(fromDay?{priv:1}:{});const n=S.meals.length-1;S.labels[n]=S.names[n]=S.desc[n]=S.rec[n]='';gone=-1;
-  if(fromDay){S.day.push(id);dayEd=id;dx.add(id);msq='';store();draw();$('mdlg').close();requestAnimationFrame(()=>{const c=document.querySelector(`#dlist [data-d="${id}"]`);if(c)c.scrollIntoView({block:'start'})});toast('اتعملت في وجباتي ✓ ضيف أصنافها')}
-  else{open=n;store();draw();$('mdlg').close();$('ms'+open).scrollIntoView({block:'center'})}}
+  if(fromDay){S.day.push(id);dayEd=id;shutAll();dx.add(id);msq='';store();draw();$('mdlg').close();requestAnimationFrame(()=>{const c=document.querySelector(`#dlist [data-d="${id}"]`);if(c)c.scrollIntoView({block:'start'})});toast('اتعملت في وجباتي ✓ ضيف أصنافها')}
+  else{open=n;shutAll();store();draw();$('mdlg').close();$('ms'+open).scrollIntoView({block:'center'})}}
  if(d.rm!==undefined){const i=+d.rm;if(gone!==i)gone=i;else removeMeal(i);draw()}
- if(d.open!==undefined){open=open===+d.open?-1:+d.open;draw()}
+ if(d.open!==undefined){open=open===+d.open?-1:+d.open;if(open>=0)shutAll();draw()}
  if(d.chip!==undefined){filt=d.chip;list()}});
 document.addEventListener('change',e=>{const d=e.target.dataset;
  if(d.priv!==undefined){if(!isAdmin())return;const m=S.meals[+d.priv];
@@ -723,7 +725,7 @@ document.addEventListener('change',e=>{const d=e.target.dataset;
   else{m.priv=1;if(m.pub){SH.meals=SH.meals.filter(x=>x.id!==m.pub);delete m.pub;pushShared()}toast('الوجبة بقت في وجباتي بس 🔒')}
   store();draw();return}
  if(d.pick){const m=S.meals[d.m],on=e.target.checked,inDay=!!e.target.closest('#dlist');on?m[d.pick]=100:delete m[d.pick];
-  if(on){msq='';const it=IT().find(x=>String(x.id)===d.pick);if(it)collapsedMeal.delete(cat(it))}
+  if(on)msq='';
   store();draw();
   if(on)requestAnimationFrame(()=>{const box=$((inDay?'xlst':'mlst')+d.m),w=box&&box.querySelector(`input[data-g="${d.pick}"]`);if(w){w.scrollIntoView({block:'center'});w.focus({preventScroll:true});w.select()}})}});
 let newFromDay=false;
@@ -755,7 +757,7 @@ document.addEventListener('click',e=>{const mg=e.target.closest('.gh[data-mcat]'
 function mealList(i,pk=open===i,pre=''){const m=S.meals[i],q=msq.trim();
  const arr=IT().filter(it=>(pk||m[it.id]!==undefined)&&(!q||it.n.includes(q)));
  return group(arr,it=>{const on=m[it.id]!==undefined;
-   return `<div class="ing">${pk?`<input type="checkbox" data-m="${i}" data-pick="${it.id}" ${on?'checked':''}>`:''}<span>${esc(it.n)}${on?`<small id="${pre}d${i}-${it.id}"></small>`:(pk?`<small class="per">لكل 100 جم: ${it.v[0]} سعر · بروتين ${it.v[1]} · كارب ${it.v[2]} · دهون ${it.v[3]}</small>`:'')}</span>${on?`<input class="in w" type="number" min="0" inputmode="decimal" aria-label="الوزن" value="${m[it.id]}" data-m="${i}" data-g="${it.id}"><small>جم</small>`:''}</div>`},false,q?new Set():collapsedMeal,'data-mcat')}
+   return `<div class="ing">${pk?`<input type="checkbox" data-m="${i}" data-pick="${it.id}" ${on?'checked':''}>`:''}<span>${esc(it.n)}${on?`<small id="${pre}d${i}-${it.id}"></small>`:(pk?`<small class="per">لكل 100 جم: ${it.v[0]} سعر · بروتين ${it.v[1]} · كارب ${it.v[2]} · دهون ${it.v[3]}</small>`:'')}</span>${on?`<input class="in w" type="number" min="0" inputmode="decimal" aria-label="الوزن" value="${m[it.id]}" data-m="${i}" data-g="${it.id}"><small>جم</small>`:''}</div>`},false,q?new Set():collapsedMeal,'data-mcat',pk?it=>m[it.id]!==undefined:null)}
 function draw(){
  if(isAdmin())autoPublish();
  const adm=isAdmin(),ord=adm?[...order().filter(i=>!S.meals[i].priv),...order().filter(i=>S.meals[i].priv)]:order(),fPub=ord.find(i=>!S.meals[i].priv),fPriv=ord.find(i=>S.meals[i].priv);
